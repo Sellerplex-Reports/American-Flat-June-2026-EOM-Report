@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Americanflat — June 2026 DSP EOM Report</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg:#0b0f18;--surface:#131928;--surface2:#1a2236;--border:#252f45;
+    --accent:#3b7ff5;--accent2:#6c3df5;--green:#22c55e;--amber:#f59e0b;
+    --red:#ef4444;--cyan:#22d3ee;--text:#e8edf7;--muted:#7a8aaa;
+    --purple:#a78bfa;--promoted:#f59e0b;--halo:#a78bfa;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:'Inter','Segoe UI',system-ui,sans-serif;min-height:100vh;font-size:14px}
+  .topnav{position:sticky;top:0;z-index:100;background:rgba(11,15,24,.96);border-bottom:1px solid var(--border);backdrop-filter:blur(8px);display:flex;align-items:center;gap:12px;padding:0 28px;height:56px}
+  .topnav .logo{font-weight:800;font-size:15px;letter-spacing:.04em;color:var(--accent);margin-right:8px;display:flex;align-items:center;gap:8px}
+  .topnav .logo span{color:var(--text);font-weight:500}
+  .topnav .report-title{font-size:13px;color:var(--muted)}
+  .topnav .spacer{flex:1}
+  .topnav .timestamp{font-size:11px;color:var(--muted);background:var(--surface2);border-radius:6px;padding:4px 10px;border:1px solid var(--border)}
+  .launch-badge{font-size:10px;font-weight:700;letter-spacing:.05em;background:linear-gradient(135deg,#3b7ff522,#3b7ff544);color:var(--accent);border:1px solid var(--accent);border-radius:20px;padding:3px 10px;text-transform:uppercase}
+  .tab-bar{background:var(--surface);border-bottom:1px solid var(--border);display:flex;gap:0;padding:0 28px;overflow-x:auto}
+  .tab-btn{padding:14px 18px;font-size:13px;font-weight:500;color:var(--muted);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap}
+  .tab-btn:hover{color:var(--text)}
+  .tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+  .tab-content{display:none}
+  .tab-content.active{display:block}
+  .page{padding:28px;max-width:1440px;margin:0 auto}
+  .section{margin-bottom:32px}
+  .section-title{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+  .section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+  .hero-header{background:linear-gradient(135deg,var(--surface) 0%,#1a2540 100%);border:1px solid var(--border);border-radius:14px;padding:24px 28px;margin-bottom:24px;display:flex;align-items:center;gap:24px}
+  .hero-header h1{font-size:24px;font-weight:800}
+  .hero-header .sub{font-size:13px;color:var(--muted);margin-top:4px}
+  .hero-header .dsp-pill{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--cyan);background:#22d3ee15;border:1px solid #22d3ee44;border-radius:20px;padding:4px 12px;margin-top:8px;display:inline-block}
+  .hero-header .accent-line{width:4px;height:56px;background:linear-gradient(to bottom,var(--accent),var(--accent2));border-radius:4px;flex-shrink:0}
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px}
+  .kpi-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;transition:border-color .2s}
+  .kpi-card:hover{border-color:var(--accent)}
+  .kpi-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:8px}
+  .kpi-value{font-size:24px;font-weight:800;line-height:1;color:var(--text)}
+  .kpi-value.accent{color:var(--accent)}
+  .kpi-value.green{color:var(--green)}
+  .kpi-value.amber{color:var(--amber)}
+  .kpi-sub{font-size:11px;color:var(--muted);margin-top:4px}
+  .chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .chart-grid.three{grid-template-columns:1fr 1fr 1fr}
+  .chart-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px}
+  .chart-card.full{grid-column:1/-1}
+  .chart-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:16px}
+  .chart-container{position:relative}
+  .chart-container.tall{height:300px}
+  .chart-container.short{height:220px}
+  .chart-container.xtall{height:380px}
+  .data-table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:auto}
+  .data-table{width:100%;border-collapse:collapse;border-spacing:0;font-size:12px;table-layout:auto}
+  .data-table thead{position:sticky;top:0;z-index:2}
+  .data-table thead tr{background:var(--surface2)}
+  .data-table th{
+    padding:10px 16px;
+    text-align:left;
+    font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
+    border-bottom:2px solid var(--border);
+    border-right:1px solid var(--border);
+    white-space:nowrap;
+    vertical-align:middle;
+  }
+  .data-table th:last-child{border-right:none}
+  .data-table td{
+    padding:10px 16px;
+    border-bottom:1px solid var(--border);
+    border-right:1px solid var(--border);
+    color:var(--text);
+    vertical-align:middle;
+    white-space:nowrap;
+  }
+  .data-table td:last-child{border-right:none}
+  .data-table tbody tr:last-child td{border-bottom:none}
+  .data-table tbody tr:hover td{background:var(--surface2)}
+  .data-table th.num{text-align:right}
+  .num{text-align:right;font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+  .good{color:var(--green)}
+  .accent-c{color:var(--accent)}
+  .amb{color:var(--amber)}
+  .tag{display:inline-block;font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px}
+  .tag-promoted{background:#f59e0b22;color:var(--promoted);border:1px solid #f59e0b44}
+  .tag-halo{background:#a78bfa22;color:var(--halo);border:1px solid #a78bfa44}
+  .insight-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:20px}
+  .insight-card{background:var(--surface2);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:8px;padding:16px}
+  .insight-card.g{border-left-color:var(--green)}
+  .insight-card.a{border-left-color:var(--amber)}
+  .insight-card.r{border-left-color:var(--red)}
+  .insight-card .il{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+  .insight-card .iv{font-size:22px;font-weight:800;color:var(--text)}
+  .insight-card .id{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5}
+  .callout{margin-top:12px;padding:14px 16px;background:var(--surface2);border-radius:8px;font-size:12px;color:var(--muted);line-height:1.6}
+  .prod-cell{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  ::-webkit-scrollbar{width:6px;height:6px}
+  ::-webkit-scrollbar-track{background:var(--bg)}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+  @media(max-width:900px){.chart-grid,.chart-grid.three,.insight-grid{grid-template-columns:1fr}.chart-card.full{grid-column:1}}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="logo">SP <span>SellerPlex</span></div>
+  <div class="report-title">Americanflat — June 2026 DSP EOM Report</div>
+  <div class="spacer"></div>
+  <div class="launch-badge">📅 Month 2 · Full Month</div>
+  <div class="timestamp">Campaign Period: June 1–30, 2026</div>
+</nav>
+
+<div class="tab-bar" id="tabbar"></div>
+
+<div id="app"></div>
+
+<script id="dashboard-data" type="application/json">{"daily": [{"date": "2026-06-01", "cost": 294.49, "impressions": 42656.0, "viewable": 31675.0, "dpv": 422.0, "atc": 58.0, "purchases": 95.0, "purch_views": 91.0, "purch_clicks": 4.0, "ntb": 86.0, "sales": 2547.93, "roas": 8.652008557166626}, {"date": "2026-06-02", "cost": 282.71, "impressions": 66461.0, "viewable": 54635.0, "dpv": 367.0, "atc": 46.0, "purchases": 68.0, "purch_views": 67.0, "purch_clicks": 1.0, "ntb": 57.0, "sales": 2499.97, "roas": 8.842877860705316}, {"date": "2026-06-03", "cost": 420.39, "impressions": 104162.0, "viewable": 62517.0, "dpv": 337.0, "atc": 49.0, "purchases": 85.0, "purch_views": 81.0, "purch_clicks": 4.0, "ntb": 73.0, "sales": 2173.56, "roas": 5.170341825447799}, {"date": "2026-06-04", "cost": 452.43, "impressions": 111971.0, "viewable": 67834.0, "dpv": 373.0, "atc": 61.0, "purchases": 65.0, "purch_views": 63.0, "purch_clicks": 2.0, "ntb": 56.0, "sales": 1605.05, "roas": 3.5476206263952434}, {"date": "2026-06-05", "cost": 459.48999999999995, "impressions": 113604.0, "viewable": 70839.0, "dpv": 404.0, "atc": 63.0, "purchases": 99.0, "purch_views": 94.0, "purch_clicks": 5.0, "ntb": 83.0, "sales": 2815.48, "roas": 6.127402119741453}, {"date": "2026-06-06", "cost": 451.41, "impressions": 111322.0, "viewable": 67484.0, "dpv": 391.0, "atc": 59.0, "purchases": 73.0, "purch_views": 72.0, "purch_clicks": 1.0, "ntb": 60.0, "sales": 1941.2199999999998, "roas": 4.300347799118318}, {"date": "2026-06-07", "cost": 450.67999999999995, "impressions": 113163.0, "viewable": 71204.0, "dpv": 438.0, "atc": 57.0, "purchases": 100.0, "purch_views": 100.0, "purch_clicks": 0.0, "ntb": 88.0, "sales": 2585.4800000000005, "roas": 5.736842105263159}, {"date": "2026-06-08", "cost": 441.93, "impressions": 124620.0, "viewable": 77923.0, "dpv": 341.0, "atc": 37.0, "purchases": 74.0, "purch_views": 71.0, "purch_clicks": 3.0, "ntb": 69.0, "sales": 1969.52, "roas": 4.456633403480189}, {"date": "2026-06-09", "cost": 440.57, "impressions": 120010.0, "viewable": 75511.0, "dpv": 470.0, "atc": 79.0, "purchases": 93.0, "purch_views": 91.0, "purch_clicks": 2.0, "ntb": 83.0, "sales": 2157.7799999999997, "roas": 4.897700705903715}, {"date": "2026-06-10", "cost": 440.53999999999996, "impressions": 118092.0, "viewable": 82188.0, "dpv": 437.0, "atc": 84.0, "purchases": 76.0, "purch_views": 72.0, "purch_clicks": 4.0, "ntb": 61.0, "sales": 1655.3300000000002, "roas": 3.7575021564443642}, {"date": "2026-06-11", "cost": 449.61, "impressions": 116662.0, "viewable": 75535.0, "dpv": 390.0, "atc": 69.0, "purchases": 82.0, "purch_views": 81.0, "purch_clicks": 1.0, "ntb": 68.0, "sales": 1819.8999999999999, "roas": 4.047730255109983}, {"date": "2026-06-12", "cost": 448.76, "impressions": 113750.0, "viewable": 73770.0, "dpv": 443.0, "atc": 74.0, "purchases": 84.0, "purch_views": 78.0, "purch_clicks": 6.0, "ntb": 69.0, "sales": 2089.4900000000002, "roas": 4.656141367323292}, {"date": "2026-06-13", "cost": 442.68, "impressions": 110872.0, "viewable": 71354.0, "dpv": 438.0, "atc": 74.0, "purchases": 89.0, "purch_views": 88.0, "purch_clicks": 1.0, "ntb": 71.0, "sales": 2033.0800000000002, "roas": 4.592662871600253}, {"date": "2026-06-14", "cost": 445.38, "impressions": 113072.0, "viewable": 73125.0, "dpv": 532.0, "atc": 79.0, "purchases": 88.0, "purch_views": 86.0, "purch_clicks": 2.0, "ntb": 77.0, "sales": 2469.57, "roas": 5.544860568503301}, {"date": "2026-06-15", "cost": 440.07, "impressions": 118854.0, "viewable": 78221.0, "dpv": 506.0, "atc": 76.0, "purchases": 89.0, "purch_views": 88.0, "purch_clicks": 1.0, "ntb": 72.0, "sales": 2307.68, "roas": 5.243893017020019}, {"date": "2026-06-16", "cost": 443.56, "impressions": 118716.0, "viewable": 77811.0, "dpv": 486.0, "atc": 84.0, "purchases": 103.0, "purch_views": 102.0, "purch_clicks": 1.0, "ntb": 89.0, "sales": 2626.0899999999997, "roas": 5.920484263684732}, {"date": "2026-06-17", "cost": 432.41999999999996, "impressions": 114256.0, "viewable": 73373.0, "dpv": 489.0, "atc": 84.0, "purchases": 106.0, "purch_views": 104.0, "purch_clicks": 2.0, "ntb": 87.0, "sales": 2394.04, "roas": 5.536376670829287}, {"date": "2026-06-18", "cost": 438.15, "impressions": 108627.0, "viewable": 68330.0, "dpv": 401.0, "atc": 86.0, "purchases": 83.0, "purch_views": 83.0, "purch_clicks": 0.0, "ntb": 75.0, "sales": 1791.89, "roas": 4.0896724865913505}, {"date": "2026-06-19", "cost": 450.96, "impressions": 108637.0, "viewable": 68403.0, "dpv": 436.0, "atc": 75.0, "purchases": 85.0, "purch_views": 80.0, "purch_clicks": 5.0, "ntb": 67.0, "sales": 1866.33, "roas": 4.138571048430016}, {"date": "2026-06-20", "cost": 442.42, "impressions": 111823.0, "viewable": 69266.0, "dpv": 402.0, "atc": 66.0, "purchases": 87.0, "purch_views": 84.0, "purch_clicks": 3.0, "ntb": 78.0, "sales": 1969.4400000000003, "roas": 4.4515166583789165}, {"date": "2026-06-21", "cost": 442.53000000000003, "impressions": 111862.0, "viewable": 72193.0, "dpv": 380.0, "atc": 55.0, "purchases": 57.0, "purch_views": 57.0, "purch_clicks": 0.0, "ntb": 51.0, "sales": 1308.4299999999998, "roas": 2.9567035003276607}, {"date": "2026-06-22", "cost": 439.55000000000007, "impressions": 113542.0, "viewable": 75026.0, "dpv": 444.0, "atc": 81.0, "purchases": 67.0, "purch_views": 62.0, "purch_clicks": 5.0, "ntb": 54.0, "sales": 1665.78, "roas": 3.7897395063132744}, {"date": "2026-06-23", "cost": 438.48, "impressions": 94681.0, "viewable": 60531.0, "dpv": 766.0, "atc": 129.0, "purchases": 168.0, "purch_views": 166.0, "purch_clicks": 2.0, "ntb": 140.0, "sales": 4206.070000000001, "roas": 9.592387338076994}, {"date": "2026-06-24", "cost": 531.84, "impressions": 104616.0, "viewable": 70806.0, "dpv": 528.0, "atc": 83.0, "purchases": 108.0, "purch_views": 103.0, "purch_clicks": 5.0, "ntb": 95.0, "sales": 2620.2999999999997, "roas": 4.926857701564379}, {"date": "2026-06-25", "cost": 567.37, "impressions": 107377.0, "viewable": 71053.0, "dpv": 439.0, "atc": 66.0, "purchases": 94.0, "purch_views": 87.0, "purch_clicks": 7.0, "ntb": 79.0, "sales": 2136.02, "roas": 3.764774309533461}, {"date": "2026-06-26", "cost": 544.1800000000001, "impressions": 104573.0, "viewable": 66038.0, "dpv": 437.0, "atc": 61.0, "purchases": 78.0, "purch_views": 77.0, "purch_clicks": 1.0, "ntb": 67.0, "sales": 1872.28, "roas": 3.4405527582785105}, {"date": "2026-06-27", "cost": 547.98, "impressions": 139729.0, "viewable": 97617.0, "dpv": 404.0, "atc": 44.0, "purchases": 50.0, "purch_views": 49.0, "purch_clicks": 1.0, "ntb": 36.0, "sales": 1142.5800000000002, "roas": 2.0850760976677982}, {"date": "2026-06-28", "cost": 543.49, "impressions": 123225.0, "viewable": 76887.0, "dpv": 345.0, "atc": 77.0, "purchases": 55.0, "purch_views": 54.0, "purch_clicks": 1.0, "ntb": 44.0, "sales": 1396.08, "roas": 2.5687317153949474}, {"date": "2026-06-29", "cost": 384.62, "impressions": 98081.0, "viewable": 63787.0, "dpv": 330.0, "atc": 68.0, "purchases": 64.0, "purch_views": 64.0, "purch_clicks": 0.0, "ntb": 56.0, "sales": 1609.6499999999999, "roas": 4.185039779522645}, {"date": "2026-06-30", "cost": 315.95, "impressions": 72556.0, "viewable": 50267.0, "dpv": 408.0, "atc": 52.0, "purchases": 56.0, "purch_views": 54.0, "purch_clicks": 2.0, "ntb": 45.0, "sales": 1450.42, "roas": 4.590663079601203}], "kpi": {"cost": 13324.63999999999, "impressions": 3231572.0, "viewable": 2095203.0, "dpv": 12984.0, "atc": 2076.0, "purchases": 2521.0, "purch_views": 2449.0, "purch_clicks": 72.0, "ntb": 2136.0, "sales": 62726.44, "roas": 4.707552324115327, "ecpm": 6.35959379592335, "dpvr": 0.40178588006084964, "viewability": 64.83541137254562, "pct_ntb": 84.7282824276081, "existing": 385.0}, "order_table": [{"order": "Kids Artwork Frame - Conversion - TROAS - REC - View and ATC RT", "cost": 1801.3399999999997, "sales": 17856.900000000005, "roas": 9.913120232715649, "purchases": 785.0, "purch_views": 765.0, "purch_clicks": 20.0, "ntb": 712.0, "pct_ntb": 90.70063694267516, "atc": 475.0}, {"order": "11x14 Picture Frame - Conversion - TROAS - REC - View and ATC RT", "cost": 2303.2099999999996, "sales": 11376.530000000002, "roas": 4.939423673915972, "purchases": 569.0, "purch_views": 558.0, "purch_clicks": 11.0, "ntb": 441.0, "pct_ntb": 77.50439367311071, "atc": 424.0}, {"order": "Large Flag Display Case - Conversion - TROAS - REC - View and ATC RT", "cost": 1800.86, "sales": 10686.68, "roas": 5.934209211154671, "purchases": 264.0, "purch_views": 248.0, "purch_clicks": 16.0, "ntb": 241.0, "pct_ntb": 91.28787878787878, "atc": 189.0}, {"order": "24x36 Poster Frame - Conversion - TROAS - REC - View and ATC RT", "cost": 1801.7999999999997, "sales": 8600.839999999997, "roas": 4.773470973470972, "purchases": 225.0, "purch_views": 224.0, "purch_clicks": 1.0, "ntb": 161.0, "pct_ntb": 71.55555555555554, "atc": 198.0}, {"order": "Throw Blanket - Conversion - TROAS - REC - View and ATC RT", "cost": 960.67, "sales": 8306.789999999999, "roas": 8.646871454297521, "purchases": 436.0, "purch_views": 416.0, "purch_clicks": 20.0, "ntb": 407.0, "pct_ntb": 93.34862385321101, "atc": 330.0}, {"order": "Kids Artwork Frame - Consideration - VCR - OLV - LS Interested in Early Learning", "cost": 2003.02, "sales": 3724.52, "roas": 1.859452227137023, "purchases": 172.0, "purch_views": 172.0, "purch_clicks": 0.0, "ntb": 125.0, "pct_ntb": 72.67441860465115, "atc": 324.0}, {"order": "24x36 Poster Frame - Consideration - VCR - OLV - Contextual KW Targeting", "cost": 702.1600000000001, "sales": 1385.74, "roas": 1.9735387945767344, "purchases": 40.0, "purch_views": 39.0, "purch_clicks": 1.0, "ntb": 29.0, "pct_ntb": 72.5, "atc": 74.0}, {"order": "Large Flag Display Case - Consideration - VCR - OLV - Contextual KW Targeting", "cost": 1951.5799999999997, "sales": 788.4399999999999, "roas": 0.40400086084095965, "purchases": 30.0, "purch_views": 27.0, "purch_clicks": 3.0, "ntb": 20.0, "pct_ntb": 66.66666666666666, "atc": 62.0}], "asin_daily": {"dates": ["2026-06-01", "2026-06-02", "2026-06-03", "2026-06-04", "2026-06-05", "2026-06-06", "2026-06-07", "2026-06-08", "2026-06-09", "2026-06-10", "2026-06-11", "2026-06-12", "2026-06-13", "2026-06-14", "2026-06-15", "2026-06-16", "2026-06-17", "2026-06-18", "2026-06-19", "2026-06-20", "2026-06-21", "2026-06-22", "2026-06-23", "2026-06-24", "2026-06-25", "2026-06-26", "2026-06-27", "2026-06-28", "2026-06-29", "2026-06-30"], "promoted_sales": [1695.29, 1386.91, 1627.55, 1476.88, 2183.92, 1500.28, 1855.75, 1320.29, 1535.06, 1046.33, 1199.3, 1297.38, 1130.95, 1561.97, 1329.51, 2002.5, 1586.57, 954.17, 1047.12, 1300.32, 662.29, 905.24, 2018.97, 1334.14, 938.41, 851.64, 570.33, 669.65, 913.06, 899.75], "halo_sales": [852.66, 1113.05, 546.01, 128.17, 631.56, 440.92, 744.75, 649.23, 622.75, 609.01, 620.58, 792.09, 902.15, 907.6, 978.18, 623.6, 807.47, 837.73, 819.21, 670.62, 542.06, 760.52, 2187.1, 1286.16, 1197.62, 1020.63, 565.79, 658.6, 696.59, 550.67], "promoted_purchases": [68.0, 51.0, 63.0, 57.0, 81.0, 55.0, 75.0, 56.0, 62.0, 48.0, 55.0, 51.0, 51.0, 58.0, 48.0, 77.0, 73.0, 47.0, 50.0, 59.0, 29.0, 33.0, 88.0, 62.0, 49.0, 37.0, 28.0, 32.0, 38.0, 35.0], "halo_purchases": [27.0, 17.0, 22.0, 8.0, 18.0, 18.0, 26.0, 18.0, 31.0, 28.0, 27.0, 33.0, 38.0, 30.0, 41.0, 26.0, 33.0, 36.0, 35.0, 29.0, 26.0, 34.0, 80.0, 46.0, 45.0, 41.0, 22.0, 23.0, 26.0, 21.0]}, "tot_type": {"Brand halo": {"sales": 23763.080000000078, "purchases": 905.0, "ntb": 674.0}, "Promoted": {"sales": 38801.5300000001, "purchases": 1616.0, "ntb": 1465.0}}, "promoted_top": [{"asin": "B079MFL1VL", "product": "Americanflat Large Flag Display Case for Folded 5x9.5' Burial Flags - Engineered Wood Display Box for Wall or Tabletop - Silhouette Collection - Mahogany", "type": "Promoted", "sales": 6076.69999999999, "purchases": 150.0, "purch_views": 140.0, "purch_clicks": 10.0, "atc": 86.0, "ntb": 144.0, "pct_ntb": 96.0}, {"asin": "B09ZK7V5F8", "product": "Americanflat 24x36 Poster Frame with Polished Plexiglass - Streamline Collection - Thin Border Picture Frame for Wall Display - Hanging Hardware Included - Black", "type": "Promoted", "sales": 5698.399999999993, "purchases": 138.0, "purch_views": 137.0, "purch_clicks": 1.0, "atc": 92.0, "ntb": 117.0, "pct_ntb": 84.78260869565217}, {"asin": "B00YSHENGS", "product": "Americanflat 11x14 Picture Frame with Shatter-Resistant Glass - Use as 8x10 Frame with Mat or Display 11x14 Photo Without Mat - Signature Collection - Picture Frames for Wall Display - Black", "type": "Promoted", "sales": 3963.2299999999973, "purchases": 213.0, "purch_views": 208.0, "purch_clicks": 5.0, "atc": 86.0, "ntb": 186.0, "pct_ntb": 87.32394366197182}, {"asin": "B07DL9LR5S", "product": "Americanflat 50x60 Throw Blanket - Soft and Breathable Cotton Throw Blanket for Couch, Bed, Chair - Decorative Blankets Perfect for Home, Office, or Outdoor Use - Cream Herringbone Design", "type": "Promoted", "sales": 3094.309999999997, "purchases": 162.0, "purch_views": 157.0, "purch_clicks": 5.0, "atc": 98.0, "ntb": 152.0, "pct_ntb": 93.82716049382715}, {"asin": "B07J9PK3JJ", "product": "Americanflat Kids Artwork Frame Changeable (Black) - Magnetic Door Holds 100 Art Pieces - 8.5x11 Letter Size Display with Mat or 10x12.5 Without Mat - My Mini Masterpiece", "type": "Promoted", "sales": 2733.6899999999973, "purchases": 150.0, "purch_views": 149.0, "purch_clicks": 1.0, "atc": 61.0, "ntb": 140.0, "pct_ntb": 93.33333333333333}, {"asin": "B07QTZB6C3", "product": "Americanflat Large Flag Display Case for Folded 5x9.5' Burial Flags - Engineered Wood Display Box for Wall or Tabletop - Silhouette Collection - Black", "type": "Promoted", "sales": 1862.5200000000004, "purchases": 46.0, "purch_views": 43.0, "purch_clicks": 3.0, "atc": 36.0, "ntb": 42.0, "pct_ntb": 91.30434782608695}, {"asin": "B00YSHGZW8", "product": "Americanflat 11x14 Picture Frame with Shatter-Resistant Glass - Use as 8x10 Frame with Mat or Display 11x14 Photo Without Mat - Signature Collection - Picture Frames for Wall Display - White", "type": "Promoted", "sales": 1693.4900000000007, "purchases": 76.0, "purch_views": 72.0, "purch_clicks": 4.0, "atc": 24.0, "ntb": 68.0, "pct_ntb": 89.47368421052632}, {"asin": "B095BX6BTS", "product": "Americanflat Kids Artwork Frame Changeable (White) - Magnetic Door Holds 100 Art Pieces - 8.5x11 Letter Size Display with Mat or 10x12.5 Without Mat - My Mini Masterpiece", "type": "Promoted", "sales": 1308.2300000000005, "purchases": 64.0, "purch_views": 63.0, "purch_clicks": 1.0, "atc": 20.0, "ntb": 59.0, "pct_ntb": 92.1875}, {"asin": "B07QMY9GMQ", "product": "Americanflat Kids Artwork Frame Changeable (Mahogany) - Magnetic Door Holds 100 Art Pieces - 8.5x11 Letter Size Display with Mat or 10x12.5 Without Mat - My Mini Masterpiece", "type": "Promoted", "sales": 1014.0900000000001, "purchases": 48.0, "purch_views": 46.0, "purch_clicks": 2.0, "atc": 25.0, "ntb": 45.0, "pct_ntb": 93.75}, {"asin": "B08M9C66P2", "product": "Americanflat 50x60 Throw Blanket - Soft and Breathable Cotton Throw Blanket for Couch, Bed, Chair - Decorative Blankets Perfect for Home or Outdoor Use - Light Green and White Herringbone Design", "type": "Promoted", "sales": 890.7300000000001, "purchases": 58.0, "purch_views": 55.0, "purch_clicks": 3.0, "atc": 36.0, "ntb": 53.0, "pct_ntb": 91.37931034482759}], "halo_top": [{"asin": "B096L3VDGS", "product": "Americanflat - 2 Pack - Kids Artwork Frame Changeable (Black) - Magnetic Door Holds 100 Art Pieces - 8.5x11 Letter Size Display with Mat or 10x12.5 Without Mat - My Mini Masterpiece", "type": "Brand halo", "sales": 3467.6, "purchases": 137.0, "purch_views": 132.0, "purch_clicks": 5.0, "atc": 97.0, "ntb": 123.0, "pct_ntb": 89.78102189781022}, {"asin": "B0B32ZXMTV", "product": "Americanflat 50x60 Throw Blanket - Soft and Breathable Cotton Throw Blanket for Couch, Bed, Chair - Decorative Blankets Perfect for Home, Office, or Outdoor Use - Cream and Beige Zig Zag Design", "type": "Brand halo", "sales": 1873.7500000000007, "purchases": 91.0, "purch_views": 91.0, "purch_clicks": 0.0, "atc": 59.0, "ntb": 87.0, "pct_ntb": 95.6043956043956}, {"asin": "B0BDCV3SN4", "product": "Americanflat - 2 Pack - Kids Artwork Frame Changeable (White) - Magnetic Door Holds 100 Art Pieces - 8.5x11 Letter Size Display with Mat or 10x12.5 Without Mat - My Mini Masterpiece", "type": "Brand halo", "sales": 1048.42, "purchases": 32.0, "purch_views": 30.0, "purch_clicks": 2.0, "atc": 32.0, "ntb": 26.0, "pct_ntb": 81.25}, {"asin": "B0D1ZJ6TBK", "product": "Americanflat 24x28 Poster Frame - Black Engineered Wood with Polished Plexiglass - Wide Picture Frame for Vertical or Horizontal Wall Display - Epic Collection - Black", "type": "Brand halo", "sales": 674.85, "purchases": 5.0, "purch_views": 5.0, "purch_clicks": 0.0, "atc": 2.0, "ntb": 0.0, "pct_ntb": 0.0}, {"asin": "B0BDD31L25", "product": "Americanflat - 2 Pack - Kids Artwork Frame Changeable (Walnut) - Magnetic Door Holds 100 Art Pieces - 8.5x11 Letter Size Display with Mat or 10x12.5 Without Mat - My Mini Masterpiece", "type": "Brand halo", "sales": 609.7800000000001, "purchases": 18.0, "purch_views": 18.0, "purch_clicks": 0.0, "atc": 20.0, "ntb": 14.0, "pct_ntb": 77.77777777777779}, {"asin": "B0BDCYDJFR", "product": "Americanflat - 2 Pack - Kids Artwork Frame Changeable (Dark Oak) - Magnetic Door Holds 100 Art Pieces - 8.5x11 Letter Size Display with Mat or 10x12.5 Without Mat - My Mini Masterpiece", "type": "Brand halo", "sales": 595.2800000000001, "purchases": 20.0, "purch_views": 19.0, "purch_clicks": 1.0, "atc": 19.0, "ntb": 16.0, "pct_ntb": 80.0}, {"asin": "B071WDG8WV", "product": "Americanflat 24x36 Poster Frame - Black Engineered Wood with Polished Plexiglass - Wide Picture Frame for Vertical or Horizontal Wall Display - Epic Collection - Black", "type": "Brand halo", "sales": 485.88, "purchases": 13.0, "purch_views": 11.0, "purch_clicks": 2.0, "atc": 11.0, "ntb": 5.0, "pct_ntb": 38.46153846153847}, {"asin": "B0BDD277DZ", "product": "Americanflat - 4 Pack - Kids Artwork Frame Changeable (Black) - Magnetic Door Holds 100 Art Pieces - 8.5x11 Letter Size Display with Mat or 10x12.5 Without Mat - My Mini Masterpiece", "type": "Brand halo", "sales": 449.91, "purchases": 9.0, "purch_views": 8.0, "purch_clicks": 1.0, "atc": 13.0, "ntb": 9.0, "pct_ntb": 100.0}, {"asin": "B0CJSQP4XM", "product": "Americanflat - 4 Pack - Kids Artwork Frame Changeable (Multicolor) - Magnetic Door Holds 100 Art Pieces - 8.5x11 Letter Size Display with Mat or 10x12.5 Without Mat - My Mini Masterpiece", "type": "Brand halo", "sales": 410.89000000000004, "purchases": 11.0, "purch_views": 11.0, "purch_clicks": 0.0, "atc": 8.0, "ntb": 10.0, "pct_ntb": 90.9090909090909}, {"asin": "B08153S4Q2", "product": "Americanflat Small Folded Flag Display Case for Folded 3x5' Ceremonial Flags (Not for Burial Flag) - Engineered Wood Display Box for Wall or Tabletop - Silhouette Collection - Black", "type": "Brand halo", "sales": 335.86, "purchases": 13.0, "purch_views": 11.0, "purch_clicks": 2.0, "atc": 14.0, "ntb": 12.0, "pct_ntb": 92.3076923076923}], "top10_overall": [{"asin": "B079MFL1VL", "product": "Americanflat Large Flag Display Case for Folded 5x9.5' Burial Flags - Engineered Wood Display Box for Wall or Tabletop - Silhouette Collection - Mahogany", "type": "Promoted", "sales": 6076.69999999999, "purchases": 150.0, "purch_views": 140.0, "purch_clicks": 10.0, "atc": 86.0, "ntb": 144.0, "pct_ntb": 96.0}, {"asin": "B09ZK7V5F8", "product": "Americanflat 24x36 Poster Frame with Polished Plexiglass - Streamline Collection - Thin Border Picture Frame for Wall Display - Hanging Hardware Included - Black", "type": "Promoted", "sales": 5698.399999999993, "purchases": 138.0, "purch_views": 137.0, "purch_clicks": 1.0, "atc": 92.0, "ntb": 117.0, "pct_ntb": 84.78260869565217}, {"asin": "B00YSHENGS", "product": "Americanflat 11x14 Picture Frame with Shatter-Resistant Glass - Use as 8x10 Frame with Mat or Display 11x14 Photo Without Mat - Signature Collection - Picture Frames for Wall Display - Black", "type": "Promoted", "sales": 3963.2299999999973, "purchases": 213.0, "purch_views": 208.0, "purch_clicks": 5.0, "atc": 86.0, "ntb": 186.0, "pct_ntb": 87.32394366197182}, {"asin": "B096L3VDGS", "product": "Americanflat - 2 Pack - Kids Artwork Frame Changeable (Black) - Magnetic Door Holds 100 Art Pieces - 8.5x11 Letter Size Display with Mat or 10x12.5 Without Mat - My Mini Masterpiece", "type": "Brand halo", "sales": 3467.6, "purchases": 137.0, "purch_views": 132.0, "purch_clicks": 5.0, "atc": 97.0, "ntb": 123.0, "pct_ntb": 89.78102189781022}, {"asin": "B07DL9LR5S", "product": "Americanflat 50x60 Throw Blanket - Soft and Breathable Cotton Throw Blanket for Couch, Bed, Chair - Decorative Blankets Perfect for Home, Office, or Outdoor Use - Cream Herringbone Design", "type": "Promoted", "sales": 3094.309999999997, "purchases": 162.0, "purch_views": 157.0, "purch_clicks": 5.0, "atc": 98.0, "ntb": 152.0, "pct_ntb": 93.82716049382715}, {"asin": "B07J9PK3JJ", "product": "Americanflat Kids Artwork Frame Changeable (Black) - Magnetic Door Holds 100 Art Pieces - 8.5x11 Letter Size Display with Mat or 10x12.5 Without Mat - My Mini Masterpiece", "type": "Promoted", "sales": 2733.6899999999973, "purchases": 150.0, "purch_views": 149.0, "purch_clicks": 1.0, "atc": 61.0, "ntb": 140.0, "pct_ntb": 93.33333333333333}, {"asin": "B0B32ZXMTV", "product": "Americanflat 50x60 Throw Blanket - Soft and Breathable Cotton Throw Blanket for Couch, Bed, Chair - Decorative Blankets Perfect for Home, Office, or Outdoor Use - Cream and Beige Zig Zag Design", "type": "Brand halo", "sales": 1873.7500000000007, "purchases": 91.0, "purch_views": 91.0, "purch_clicks": 0.0, "atc": 59.0, "ntb": 87.0, "pct_ntb": 95.6043956043956}, {"asin": "B07QTZB6C3", "product": "Americanflat Large Flag Display Case for Folded 5x9.5' Burial Flags - Engineered Wood Display Box for Wall or Tabletop - Silhouette Collection - Black", "type": "Promoted", "sales": 1862.5200000000004, "purchases": 46.0, "purch_views": 43.0, "purch_clicks": 3.0, "atc": 36.0, "ntb": 42.0, "pct_ntb": 91.30434782608695}, {"asin": "B00YSHGZW8", "product": "Americanflat 11x14 Picture Frame with Shatter-Resistant Glass - Use as 8x10 Frame with Mat or Display 11x14 Photo Without Mat - Signature Collection - Picture Frames for Wall Display - White", "type": "Promoted", "sales": 1693.4900000000007, "purchases": 76.0, "purch_views": 72.0, "purch_clicks": 4.0, "atc": 24.0, "ntb": 68.0, "pct_ntb": 89.47368421052632}, {"asin": "B095BX6BTS", "product": "Americanflat Kids Artwork Frame Changeable (White) - Magnetic Door Holds 100 Art Pieces - 8.5x11 Letter Size Display with Mat or 10x12.5 Without Mat - My Mini Masterpiece", "type": "Promoted", "sales": 1308.2300000000005, "purchases": 64.0, "purch_views": 63.0, "purch_clicks": 1.0, "atc": 20.0, "ntb": 59.0, "pct_ntb": 92.1875}], "lift": {"Total Cost": {"SA Only": 292471.72, "With DSP": 43939.52, "DSP Lift": -0.8497648935083365, "DSP Only": 5734.34, "DSP_then_SA": 3263.68, "SA_then_DSP": 34941.5, "Sort": 1}, "Total Product Sales": {"SA Only": 1933591.83, "With DSP": 186970.53, "DSP Lift": -0.9033040339232298, "DSP Only": 6570.09, "DSP_then_SA": 29679.89, "SA_then_DSP": 150720.55, "Sort": 2}, "Total ROAS": {"SA Only": 6.6112095555768615, "With DSP": 4.2551791644515005, "DSP Lift": -0.3563690382704539, "DSP Only": 1.1457447587690999, "DSP_then_SA": 9.093995122070792, "SA_then_DSP": 4.3135111543579985, "Sort": 3}, "Total Purchase": {"SA Only": 77623, "With DSP": 7098, "DSP Lift": -0.9085580304806565, "DSP Only": 297, "DSP_then_SA": 1155, "SA_then_DSP": 5646, "Sort": 4}, "NTB Purchases": {"SA Only": 42388, "With DSP": 3220, "DSP Lift": -0.9240351042747947, "DSP Only": 226, "DSP_then_SA": 511, "SA_then_DSP": 2483, "Sort": 5}, "NTB Purchase Rate %": {"SA Only": 0.5460752611983561, "With DSP": 0.4536489151873767, "DSP Lift": -0.16925569162051185, "DSP Only": 0.7609427609427609, "DSP_then_SA": 0.44242424242424244, "SA_then_DSP": 0.4397803754870705, "Sort": 6}, "NTB Sales": {"SA Only": 1033320.88, "With DSP": 82883.44, "DSP Lift": -0.9197892526859613, "DSP Only": 4921.95, "DSP_then_SA": 12672.78, "SA_then_DSP": 65288.71, "Sort": 7}}, "seq_summary": {"SA_then_DSP": {"total_users": 78791.0, "purchasers": 2780.0, "ntb_purchasers": 2397.0, "total_dsp_impressions": 837842.0, "total_sa_impressions": 1659756.0, "total_sa_clicks": 30825.0, "total_dsp_cost": 5750.586881290001, "total_sa_spend": 29190.909, "total_conversions": 100015.0, "total_purchases": 3067.0, "total_product_sales": 80398.11, "total_all_purchases": 5646.0, "total_all_sales": 150720.55000000002, "ntb_purchases": 2483.0, "ntb_sales": 65288.71000000001, "total_add_to_cart": 481.0, "total_detail_page_views": 49979.0, "cost": 34941.49588129, "roas": 2.300934976371475, "ntb_rate": 80.95859145745028}, "SA_only": {"total_users": 7864000.0, "purchasers": 49737.0, "ntb_purchasers": 41452.0, "total_dsp_impressions": 0.0, "total_sa_impressions": 50220401.0, "total_sa_clicks": 288001.0, "total_dsp_cost": 0.0, "total_sa_spend": 292471.71535, "total_conversions": 741369.0, "total_purchases": 53544.0, "total_product_sales": 1309109.22, "total_all_purchases": 77623.0, "total_all_sales": 1933591.8299999998, "ntb_purchases": 42388.0, "ntb_sales": 1033320.8799999999, "total_add_to_cart": 4.0, "total_detail_page_views": 420164.0, "cost": 292471.71535, "roas": 4.476019906517774, "ntb_rate": 79.16479904377708}, "DSP_then_SA": {"total_users": 24246.0, "purchasers": 605.0, "ntb_purchasers": 497.0, "total_dsp_impressions": 296411.0, "total_sa_impressions": 204806.0, "total_sa_clicks": 1619.0, "total_dsp_cost": 1684.8268878, "total_sa_spend": 1578.8561499999998, "total_conversions": 14516.0, "total_purchases": 661.0, "total_product_sales": 16246.36, "total_all_purchases": 1155.0, "total_all_sales": 29679.89, "ntb_purchases": 511.0, "ntb_sales": 12672.78, "total_add_to_cart": 298.0, "total_detail_page_views": 6155.0, "cost": 3263.6830377999995, "roas": 4.977922124126193, "ntb_rate": 77.3071104387292}, "DSP_only": {"total_users": 279625.0, "purchasers": 232.0, "ntb_purchasers": 223.0, "total_dsp_impressions": 1907577.0, "total_sa_impressions": 0.0, "total_sa_clicks": 0.0, "total_dsp_cost": 5734.341294, "total_sa_spend": 0.0, "total_conversions": 1437.0, "total_purchases": 239.0, "total_product_sales": 5146.97, "total_all_purchases": 297.0, "total_all_sales": 6570.09, "ntb_purchases": 226.0, "ntb_sales": 4921.95, "total_add_to_cart": 75.0, "total_detail_page_views": 668.0, "cost": 5734.341294, "roas": 0.8975695264921566, "ntb_rate": 94.56066945606695}}, "fsi": {"non-ad-exposed": {"exposure_type": "non-ad-exposed", "dpv": 616766, "atc": 183698, "purchase": 189538, "sales": 4718263.73, "conversion": 1214606, "user_cnt": 721777}, "ad-exposed": {"exposure_type": "ad-exposed", "dpv": 1480278, "atc": 305816, "purchase": 32032, "sales": 813264.69, "conversion": 1860665, "user_cnt": 607650}}, "time_rows": {"non-ad-exposed": {"5 days": 28, "7+ days": 34, "4 days": 34, "1 day": 2316, "6 days": 22, "2 days": 107, "3 days": 61}, "ad-exposed": {"2 days": 488, "1 day": 9351, "7+ days": 333, "4 days": 246, "5 days": 175, "3 days": 297, "6 days": 144}}, "ads": [{"group": "1_Single Exposure", "dpv": 23804, "sales": 8299.67}, {"group": "2_Double Exposure", "dpv": 17001, "sales": 4196.69}, {"group": "3_Multi Exposure (3+)", "dpv": 163404, "sales": 32847.96}], "path_groups": {"DSP": {"unique_paths": 130, "users": 333988, "converting": 3507, "revenue": 96023.73, "conv_rate": 1.05, "rev_per_conv": 27.38}, "SD": {"unique_paths": 83, "users": 173023, "converting": 5422, "revenue": 149992.93, "conv_rate": 3.134, "rev_per_conv": 27.66}, "SP": {"unique_paths": 52, "users": 7534133, "converting": 143779, "revenue": 4047008.11, "conv_rate": 1.908, "rev_per_conv": 28.15}}, "top10_paths": [{"path": "SP > SP > SP > SP > SP", "users": 2341985, "clicks": 42848899, "impressions": 675368, "cost": 307657.6186, "converting": 118545, "revenue": 3446430.46, "conv_rate": 0.050617318, "rev_per_conv": 29.07276106}, {"path": "SP", "users": 2768117, "clicks": 2768117, "impressions": 0, "cost": 43.36, "converting": 6750, "revenue": 160352.3, "conv_rate": 0.002438481, "rev_per_conv": 23.7558963}, {"path": "SP > SP", "users": 1234223, "clicks": 2468446, "impressions": 0, "cost": 3038, "converting": 6382, "revenue": 150527.93, "conv_rate": 0.005170865, "rev_per_conv": 23.5863256}, {"path": "SP > SP > SP > SP", "users": 494448, "clicks": 1977792, "impressions": 0, "cost": 4965.92, "converting": 5923, "revenue": 143085.69, "conv_rate": 0.011979015, "rev_per_conv": 24.15763802}, {"path": "SP > SP > SP", "users": 692099, "clicks": 2076297, "impressions": 0, "cost": 4110.97, "converting": 6018, "revenue": 142801.07, "conv_rate": 0.008695288, "rev_per_conv": 23.72899136}, {"path": "SD > SP > SP > SP > SP", "users": 13586, "clicks": 323991, "impressions": 2104, "cost": 2097.07138, "converting": 911, "revenue": 25679.95, "conv_rate": 0.067054321, "rev_per_conv": 28.18874863}, {"path": "DSP > DSP > DSP > DSP > DSP", "users": 107937, "clicks": 88206, "impressions": 1778601, "cost": 6668.08974, "converting": 830, "revenue": 23415.86, "conv_rate": 0.007689671, "rev_per_conv": 28.21187952}, {"path": "SP > SP > SP > SP > SD", "users": 10178, "clicks": 227167, "impressions": 1485, "cost": 1501.09452, "converting": 570, "revenue": 16724.89, "conv_rate": 0.056003144, "rev_per_conv": 29.34191228}, {"path": "SP > SD > SP > SP > SP", "users": 8801, "clicks": 190894, "impressions": 1407, "cost": 1306.83813, "converting": 530, "revenue": 14797.57, "conv_rate": 0.060220429, "rev_per_conv": 27.9199434}, {"path": "SP > SP > SD > SP > SP", "users": 8620, "clicks": 184465, "impressions": 1548, "cost": 1299.50311, "converting": 471, "revenue": 13897.87, "conv_rate": 0.054640371, "rev_per_conv": 29.50715499}], "dsp_paths": [{"path": "DSP > DSP > DSP > DSP > DSP", "users": 107937, "clicks": 88206, "impressions": 1778601, "cost": 6668.08974, "converting": 830, "revenue": 23415.86, "conv_rate": 0.007689671, "rev_per_conv": 28.21187952}, {"path": "DSP > DSP > DSP > SP > SP", "users": 3549, "clicks": 53065, "impressions": 28026, "cost": 886.43131, "converting": 295, "revenue": 8108.34, "conv_rate": 0.083122006, "rev_per_conv": 27.48589831}, {"path": "SP > SP > SP > SP > DSP", "users": 4598, "clicks": 35839, "impressions": 47555, "cost": 1115.57486, "converting": 256, "revenue": 7112.55, "conv_rate": 0.055676381, "rev_per_conv": 27.78339844}, {"path": "DSP > SP > SP > SP > SP", "users": 2758, "clicks": 54227, "impressions": 11987, "cost": 925.79379, "converting": 230, "revenue": 7103.87, "conv_rate": 0.083393764, "rev_per_conv": 30.8863913}, {"path": "SP > SP > SP > DSP > DSP", "users": 3922, "clicks": 24843, "impressions": 51263, "cost": 784.52404, "converting": 214, "revenue": 5685.18, "conv_rate": 0.054563998, "rev_per_conv": 26.56626168}, {"path": "SP > SP > DSP > DSP > DSP", "users": 4114, "clicks": 19271, "impressions": 58864, "cost": 594.46885, "converting": 159, "revenue": 4380.28, "conv_rate": 0.038648517, "rev_per_conv": 27.54893082}, {"path": "DSP > DSP > DSP", "users": 51097, "clicks": 0, "impressions": 153291, "cost": 409.75298, "converting": 156, "revenue": 3985.52, "conv_rate": 0.003053017, "rev_per_conv": 25.54820513}, {"path": "DSP > DSP > SP > SP > SP", "users": 1602, "clicks": 25751, "impressions": 9982, "cost": 471.56874, "converting": 135, "revenue": 3979.32, "conv_rate": 0.084269663, "rev_per_conv": 29.47644444}, {"path": "SP > DSP > DSP > DSP > DSP", "users": 4480, "clicks": 13894, "impressions": 81362, "cost": 455.09264, "converting": 147, "revenue": 3813.61, "conv_rate": 0.0328125, "rev_per_conv": 25.94292517}, {"path": "DSP > DSP > DSP > DSP > SP", "users": 1825, "clicks": 19163, "impressions": 18050, "cost": 325.55326, "converting": 111, "revenue": 3359.41, "conv_rate": 0.060821918, "rev_per_conv": 30.26495495}, {"path": "SP > SP > DSP > SP > SP", "users": 597, "clicks": 8278, "impressions": 3570, "cost": 185.36664, "converting": 55, "revenue": 2664.59, "conv_rate": 0.092127303, "rev_per_conv": 48.44709091}, {"path": "DSP", "users": 78333, "clicks": 0, "impressions": 78333, "cost": 228.72498, "converting": 106, "revenue": 2638.8, "conv_rate": 0.001353197, "rev_per_conv": 24.89433962}, {"path": "DSP > DSP", "users": 31946, "clicks": 0, "impressions": 63892, "cost": 198.62548, "converting": 89, "revenue": 1928.11, "conv_rate": 0.002785951, "rev_per_conv": 21.6641573}, {"path": "SP > DSP > DSP > DSP > SP", "users": 746, "clicks": 8206, "impressions": 8452, "cost": 177.29107, "converting": 61, "revenue": 1585.88, "conv_rate": 0.081769437, "rev_per_conv": 25.99803279}, {"path": "SP > SP > SP > DSP > SP", "users": 718, "clicks": 8897, "impressions": 3967, "cost": 203.64291, "converting": 54, "revenue": 1329.26, "conv_rate": 0.075208914, "rev_per_conv": 24.61592593}, {"path": "DSP > DSP > DSP > DSP", "users": 19296, "clicks": 0, "impressions": 77184, "cost": 246.52244, "converting": 54, "revenue": 1199.31, "conv_rate": 0.002798507, "rev_per_conv": 22.20944444}, {"path": "SP > DSP > SP > SP > SP", "users": 573, "clicks": 9164, "impressions": 3296, "cost": 185.41953, "converting": 40, "revenue": 1056.92, "conv_rate": 0.069808028, "rev_per_conv": 26.423}, {"path": "SP > DSP", "users": 2069, "clicks": 2069, "impressions": 2069, "cost": 11.18344, "converting": 41, "revenue": 997.39, "conv_rate": 0.019816336, "rev_per_conv": 24.32658537}, {"path": "SP > DSP > DSP > SP > SP", "users": 345, "clicks": 4413, "impressions": 2480, "cost": 113.39081, "converting": 31, "revenue": 783.08, "conv_rate": 0.089855072, "rev_per_conv": 25.26064516}, {"path": "DSP > DSP > DSP > SP", "users": 969, "clicks": 969, "impressions": 2907, "cost": 11.20956, "converting": 34, "revenue": 780.69, "conv_rate": 0.035087719, "rev_per_conv": 22.96147059}, {"path": "SP > SP > DSP > DSP", "users": 588, "clicks": 1176, "impressions": 1176, "cost": 30.70422, "converting": 22, "revenue": 730.32, "conv_rate": 0.037414966, "rev_per_conv": 33.19636364}, {"path": "SP > SP > DSP", "users": 1155, "clicks": 2310, "impressions": 1155, "cost": 40.44012, "converting": 23, "revenue": 692.23, "conv_rate": 0.01991342, "rev_per_conv": 30.09695652}, {"path": "SP > SP > SP > DSP", "users": 840, "clicks": 2520, "impressions": 840, "cost": 56.44085, "converting": 23, "revenue": 649.47, "conv_rate": 0.027380952, "rev_per_conv": 28.23782609}, {"path": "DSP > SP", "users": 1298, "clicks": 1298, "impressions": 1298, "cost": 5.70497, "converting": 23, "revenue": 613.08, "conv_rate": 0.017719569, "rev_per_conv": 26.65565217}, {"path": "SP > SP > DSP > DSP > SP", "users": 382, "clicks": 3844, "impressions": 2722, "cost": 99.74024, "converting": 29, "revenue": 604.17, "conv_rate": 0.07591623, "rev_per_conv": 20.83344828}], "dsp_paths_count": 130, "cart_abandonment": {"overall": {"atc_unique_users": 5303170, "atc_events": 6382128, "purchase_unique_users": 2469928, "purchase_events": 2692160, "cart_abandonment_rate_pct": 53.43}, "top20_parents": [{"parent_asin": "B0GL2Q37SM", "atc_unique_users": 548108, "atc_events": 678849, "purchase_unique_users": 313054, "purchase_events": 341313, "cart_abandonment_rate_pct": 42.88}, {"parent_asin": "B0GYPYM6PL", "atc_unique_users": 506232, "atc_events": 650614, "purchase_unique_users": 283634, "purchase_events": 312100, "cart_abandonment_rate_pct": 43.97}, {"parent_asin": "B0CVK39TWK", "atc_unique_users": 406635, "atc_events": 475120, "purchase_unique_users": 260563, "purchase_events": 281997, "cart_abandonment_rate_pct": 35.92}, {"parent_asin": "B0CP2DB2W8", "atc_unique_users": 386675, "atc_events": 472108, "purchase_unique_users": 177200, "purchase_events": 193205, "cart_abandonment_rate_pct": 54.17}, {"parent_asin": "B0GQVPQS42", "atc_unique_users": 362066, "atc_events": 406749, "purchase_unique_users": 122264, "purchase_events": 131845, "cart_abandonment_rate_pct": 66.23}, {"parent_asin": "B0GJDSX4ZY", "atc_unique_users": 229374, "atc_events": 268659, "purchase_unique_users": 145081, "purchase_events": 160109, "cart_abandonment_rate_pct": 36.75}, {"parent_asin": "B0CZNJ9V5H", "atc_unique_users": 172819, "atc_events": 224422, "purchase_unique_users": 75863, "purchase_events": 82774, "cart_abandonment_rate_pct": 56.1}, {"parent_asin": "B0FT83Q2XL", "atc_unique_users": 170549, "atc_events": 193882, "purchase_unique_users": 77601, "purchase_events": 83270, "cart_abandonment_rate_pct": 54.5}, {"parent_asin": "B0GZ4VY46Q", "atc_unique_users": 158638, "atc_events": 201097, "purchase_unique_users": 48726, "purchase_events": 54971, "cart_abandonment_rate_pct": 69.28}, {"parent_asin": "B0GPQ7J3Q9", "atc_unique_users": 155293, "atc_events": 195640, "purchase_unique_users": 55353, "purchase_events": 59945, "cart_abandonment_rate_pct": 64.36}, {"parent_asin": "B0CSKL4HRB", "atc_unique_users": 153012, "atc_events": 177656, "purchase_unique_users": 67903, "purchase_events": 72974, "cart_abandonment_rate_pct": 55.62}, {"parent_asin": "B0FZN67XHM", "atc_unique_users": 147612, "atc_events": 175057, "purchase_unique_users": 65171, "purchase_events": 69253, "cart_abandonment_rate_pct": 55.85}, {"parent_asin": "B0DK688YKY", "atc_unique_users": 118300, "atc_events": 153743, "purchase_unique_users": 38583, "purchase_events": 43287, "cart_abandonment_rate_pct": 67.39}, {"parent_asin": "B0GTLNBCRH", "atc_unique_users": 70134, "atc_events": 77867, "purchase_unique_users": 23841, "purchase_events": 25444, "cart_abandonment_rate_pct": 66.01}, {"parent_asin": "B0GQBW2TJB", "atc_unique_users": 61950, "atc_events": 87147, "purchase_unique_users": 28138, "purchase_events": 31359, "cart_abandonment_rate_pct": 54.58}, {"parent_asin": "B0GQJ5JG2W", "atc_unique_users": 54434, "atc_events": 66096, "purchase_unique_users": 33020, "purchase_events": 34487, "cart_abandonment_rate_pct": 39.34}, {"parent_asin": "B0C8LLTH4R", "atc_unique_users": 46848, "atc_events": 54381, "purchase_unique_users": 19342, "purchase_events": 21526, "cart_abandonment_rate_pct": 58.71}, {"parent_asin": "B0FT85HMLG", "atc_unique_users": 45861, "atc_events": 51553, "purchase_unique_users": 23540, "purchase_events": 25216, "cart_abandonment_rate_pct": 48.67}, {"parent_asin": "-1", "atc_unique_users": 45052, "atc_events": 50832, "purchase_unique_users": 17928, "purchase_events": 19541, "cart_abandonment_rate_pct": 60.21}, {"parent_asin": "B0G715CDT7", "atc_unique_users": 44539, "atc_events": 52004, "purchase_unique_users": 17935, "purchase_events": 19083, "cart_abandonment_rate_pct": 59.73}], "dist": {"labels": ["0\u201325%", "25\u201350%", "50\u201375%", "75\u2013100%"], "counts": [7, 548, 1297, 811], "atc_users": [84546, 2236761, 2389275, 590478]}, "highrisk": [{"parent_asin": "B08NYTCZHB", "child_asin": "B08C6YTWSD", "atc_unique_users": 510, "atc_events": 510, "purchase_unique_users": 2, "purchase_events": 2, "cart_abandonment_rate_pct": 99.61}, {"parent_asin": "B0CVHZ79LS", "child_asin": "B0CV63VYY6", "atc_unique_users": 624, "atc_events": 629, "purchase_unique_users": 10, "purchase_events": 11, "cart_abandonment_rate_pct": 98.4}, {"parent_asin": "-1", "child_asin": "B0DF9VXSXM", "atc_unique_users": 611, "atc_events": 625, "purchase_unique_users": 14, "purchase_events": 17, "cart_abandonment_rate_pct": 97.71}, {"parent_asin": "B0GN9P2KGD", "child_asin": "B0DF9S3B56", "atc_unique_users": 718, "atc_events": 720, "purchase_unique_users": 17, "purchase_events": 17, "cart_abandonment_rate_pct": 97.63}, {"parent_asin": "B0D1WXWSS9", "child_asin": "B0CXR8ZXFL", "atc_unique_users": 575, "atc_events": 583, "purchase_unique_users": 16, "purchase_events": 19, "cart_abandonment_rate_pct": 97.22}, {"parent_asin": "B0GN9P2KGD", "child_asin": "B0DF9X9P13", "atc_unique_users": 642, "atc_events": 649, "purchase_unique_users": 19, "purchase_events": 21, "cart_abandonment_rate_pct": 97.04}, {"parent_asin": "B0GN9P2KGD", "child_asin": "B0DF9JPHG2", "atc_unique_users": 575, "atc_events": 582, "purchase_unique_users": 18, "purchase_events": 18, "cart_abandonment_rate_pct": 96.87}, {"parent_asin": "B0D1WXWSS9", "child_asin": "B0CXRRTPHZ", "atc_unique_users": 533, "atc_events": 537, "purchase_unique_users": 17, "purchase_events": 20, "cart_abandonment_rate_pct": 96.81}, {"parent_asin": "B0CNXVKKQ9", "child_asin": "B0CMYRXX4S", "atc_unique_users": 589, "atc_events": 644, "purchase_unique_users": 21, "purchase_events": 25, "cart_abandonment_rate_pct": 96.43}, {"parent_asin": "B0D1WXWSS9", "child_asin": "B0CXRPKPND", "atc_unique_users": 525, "atc_events": 534, "purchase_unique_users": 19, "purchase_events": 21, "cart_abandonment_rate_pct": 96.38}, {"parent_asin": "B0G4NLY1CL", "child_asin": "B0G4NGN61Q", "atc_unique_users": 640, "atc_events": 651, "purchase_unique_users": 25, "purchase_events": 25, "cart_abandonment_rate_pct": 96.09}, {"parent_asin": "B0CVHZ79LS", "child_asin": "B0CV635B7K", "atc_unique_users": 527, "atc_events": 699, "purchase_unique_users": 21, "purchase_events": 23, "cart_abandonment_rate_pct": 96.02}, {"parent_asin": "B0GN9P2KGD", "child_asin": "B0DF9PRY3Y", "atc_unique_users": 803, "atc_events": 829, "purchase_unique_users": 32, "purchase_events": 39, "cart_abandonment_rate_pct": 96.01}, {"parent_asin": "B0D1WXWSS9", "child_asin": "B0CXR7CJ1P", "atc_unique_users": 598, "atc_events": 603, "purchase_unique_users": 24, "purchase_events": 25, "cart_abandonment_rate_pct": 95.99}, {"parent_asin": "B0GN9P2KGD", "child_asin": "B0DF9YXJ1K", "atc_unique_users": 587, "atc_events": 594, "purchase_unique_users": 24, "purchase_events": 25, "cart_abandonment_rate_pct": 95.91}], "best": [{"parent_asin": "B0CVK39TWK", "child_asin": "B015QAN15E", "atc_unique_users": 17654, "atc_events": 20936, "purchase_unique_users": 13896, "purchase_events": 15696, "cart_abandonment_rate_pct": 21.29}, {"parent_asin": "B0CSKN322Q", "child_asin": "B00YCUD8CQ", "atc_unique_users": 10680, "atc_events": 12599, "purchase_unique_users": 8243, "purchase_events": 9253, "cart_abandonment_rate_pct": 22.82}, {"parent_asin": "B0CVK39TWK", "child_asin": "B097S6J85D", "atc_unique_users": 12483, "atc_events": 14189, "purchase_unique_users": 9581, "purchase_events": 10366, "cart_abandonment_rate_pct": 23.25}, {"parent_asin": "B0GL2Q37SM", "child_asin": "B07T86GC9N", "atc_unique_users": 22288, "atc_events": 26190, "purchase_unique_users": 16938, "purchase_events": 18986, "cart_abandonment_rate_pct": 24.0}, {"parent_asin": "B0CVK39TWK", "child_asin": "B079SCFVDX", "atc_unique_users": 20853, "atc_events": 24078, "purchase_unique_users": 15664, "purchase_events": 17066, "cart_abandonment_rate_pct": 24.88}, {"parent_asin": "B0GYPYM6PL", "child_asin": "B071LPY3RH", "atc_unique_users": 38703, "atc_events": 48295, "purchase_unique_users": 28895, "purchase_events": 34098, "cart_abandonment_rate_pct": 25.34}, {"parent_asin": "B0GL2Q37SM", "child_asin": "B0C83MZKD4", "atc_unique_users": 6854, "atc_events": 7929, "purchase_unique_users": 5048, "purchase_events": 5508, "cart_abandonment_rate_pct": 26.35}, {"parent_asin": "B0CVK39TWK", "child_asin": "B0B9RBQYLL", "atc_unique_users": 9472, "atc_events": 10818, "purchase_unique_users": 6966, "purchase_events": 7686, "cart_abandonment_rate_pct": 26.46}, {"parent_asin": "B0CVK39TWK", "child_asin": "B0B9R7KYFS", "atc_unique_users": 4019, "atc_events": 4487, "purchase_unique_users": 2946, "purchase_events": 3163, "cart_abandonment_rate_pct": 26.7}, {"parent_asin": "B0CVK39TWK", "child_asin": "B097S59PFH", "atc_unique_users": 19553, "atc_events": 22382, "purchase_unique_users": 14314, "purchase_events": 15555, "cart_abandonment_rate_pct": 26.79}, {"parent_asin": "B0CVK39TWK", "child_asin": "B079MHLT3W", "atc_unique_users": 18280, "atc_events": 20984, "purchase_unique_users": 13361, "purchase_events": 14290, "cart_abandonment_rate_pct": 26.91}, {"parent_asin": "B0CVK39TWK", "child_asin": "B08P32PFDB", "atc_unique_users": 38678, "atc_events": 43934, "purchase_unique_users": 28010, "purchase_events": 30075, "cart_abandonment_rate_pct": 27.58}, {"parent_asin": "B0CVK39TWK", "child_asin": "B097S75B4Z", "atc_unique_users": 3532, "atc_events": 4208, "purchase_unique_users": 2551, "purchase_events": 2794, "cart_abandonment_rate_pct": 27.77}, {"parent_asin": "B0GL2Q37SM", "child_asin": "B08NWCCNNS", "atc_unique_users": 3626, "atc_events": 4240, "purchase_unique_users": 2594, "purchase_events": 2902, "cart_abandonment_rate_pct": 28.46}, {"parent_asin": "B0CVK39TWK", "child_asin": "B079MGKW5F", "atc_unique_users": 5943, "atc_events": 6878, "purchase_unique_users": 4250, "purchase_events": 4627, "cart_abandonment_rate_pct": 28.49}], "dsp_match": [{"parent_asin": "B0GQVPQS42", "child_asin": "B07J9PK3JJ", "atc_unique_users": 98933, "atc_events": 111867, "purchase_unique_users": 37523, "purchase_events": 40904, "cart_abandonment_rate_pct": 62.07}, {"parent_asin": "B0GJDSX4ZY", "child_asin": "B00YSHENGS", "atc_unique_users": 62516, "atc_events": 73612, "purchase_unique_users": 43636, "purchase_events": 49039, "cart_abandonment_rate_pct": 30.2}, {"parent_asin": "B0GQVPQS42", "child_asin": "B095BX6BTS", "atc_unique_users": 61892, "atc_events": 68951, "purchase_unique_users": 14024, "purchase_events": 15417, "cart_abandonment_rate_pct": 77.34}, {"parent_asin": "B0GL2Q37SM", "child_asin": "B09ZK7V5F8", "atc_unique_users": 38029, "atc_events": 45157, "purchase_unique_users": 22627, "purchase_events": 25484, "cart_abandonment_rate_pct": 40.5}, {"parent_asin": "B0GQVPQS42", "child_asin": "B096L3VDGS", "atc_unique_users": 35086, "atc_events": 38840, "purchase_unique_users": 16114, "purchase_events": 17032, "cart_abandonment_rate_pct": 54.07}, {"parent_asin": "B0GQJ5JG2W", "child_asin": "B079MFL1VL", "atc_unique_users": 24751, "atc_events": 28728, "purchase_unique_users": 15986, "purchase_events": 16639, "cart_abandonment_rate_pct": 35.41}, {"parent_asin": "B0GJDSX4ZY", "child_asin": "B00YSHGZW8", "atc_unique_users": 18319, "atc_events": 22103, "purchase_unique_users": 11946, "purchase_events": 13304, "cart_abandonment_rate_pct": 34.79}, {"parent_asin": "B0GTLNBCRH", "child_asin": "B07DL9LR5S", "atc_unique_users": 16527, "atc_events": 18423, "purchase_unique_users": 6862, "purchase_events": 7219, "cart_abandonment_rate_pct": 58.48}, {"parent_asin": "B0GQJ5JG2W", "child_asin": "B07QTZB6C3", "atc_unique_users": 10480, "atc_events": 12983, "purchase_unique_users": 5923, "purchase_events": 6172, "cart_abandonment_rate_pct": 43.48}, {"parent_asin": "B0GTLNBCRH", "child_asin": "B0B32ZXMTV", "atc_unique_users": 5965, "atc_events": 6659, "purchase_unique_users": 2330, "purchase_events": 2594, "cart_abandonment_rate_pct": 60.94}], "total_children": 2663, "total_parents": 155}}</script>
+<script>
+const DATA = JSON.parse(document.getElementById('dashboard-data').textContent);
+</script>
+<script>// ============================================================
+// COLOR CONSTANTS (matching reference file)
+// ============================================================
+const A='#3b7ff5', G='#22c55e', AM='#f59e0b', R='#ef4444', C='#22d3ee', P='#a78bfa', MU='#7a8aaa';
+if (typeof Chart !== 'undefined') {
+  Chart.defaults.color = MU;
+  Chart.defaults.borderColor = '#252f45';
+  Chart.defaults.font.family = "'Inter','Segoe UI',system-ui,sans-serif";
+  Chart.defaults.font.size = 11;
+}
+
+// ============================================================
+// UTILS
+// ============================================================
+const $ = id => document.getElementById(id);
+const fmt = (n,d=0) => (n===null||n===undefined) ? '—' : Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtC = (n,d=2) => '$'+fmt(n,d);
+const fmtC0 = n => '$'+fmt(n,0);
+const fmtCK = n => n>=1000000 ? '$'+(n/1000000).toFixed(1)+'M' : n>=1000 ? '$'+(n/1000).toFixed(0)+'K' : '$'+fmt(n,0);
+const fmtPct = (n,d=1) => (n===null||n===undefined) ? '—' : Number(n).toFixed(d)+'%';
+const fmtX = (n,d=2) => (n===null||n===undefined) ? '—' : Number(n).toFixed(d)+'×';
+const shortDate = s => { const d=new Date(s+'T00:00:00'); return d.toLocaleDateString('en-US',{month:'short',day:'numeric'}); };
+const shortOrder = o => o.split(' - ')[0];
+const esc = s => (s||'').replace(/</g,'&lt;');
+
+// ============================================================
+// TABS
+// ============================================================
+const TABS = [
+  {id:'overview', label:'📊 DSP Overview'},
+  {id:'asin', label:'🏷️ ASIN Performance'},
+  {id:'attribution', label:'🔗 Attribution'},
+  {id:'funnel', label:'🔭 Audience & Exposure'},
+  {id:'paths', label:'🛣️ Path to Conversion'},
+  {id:'cart', label:'🛒 Cart Abandonment'},
+];
+
+const tabbar = $('tabbar');
+TABS.forEach((t,i)=>{
+  const btn = document.createElement('button');
+  btn.className = 'tab-btn' + (i===0?' active':'');
+  btn.textContent = t.label;
+  btn.onclick = ()=> switchTab(t.id, btn);
+  tabbar.appendChild(btn);
+});
+function switchTab(tab, btn){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  $('tab-'+tab).classList.add('active');
+  window.scrollTo({top:0});
+}
+
+const app = $('app');
+app.innerHTML = TABS.map(t=>`<div id="tab-${t.id}" class="tab-content${t.id==='overview'?' active':''}"><div class="page" id="page-${t.id}"></div></div>`).join('');
+
+// ============================================================
+// TAB 1: DSP OVERVIEW
+// ============================================================
+(function(){
+  try{
+  const k = DATA.kpi;
+  const page = $('page-overview');
+  page.innerHTML = `
+  <div class="hero-header">
+    <div class="accent-line"></div>
+    <div>
+      <h1>Americanflat</h1>
+      <div class="sub">June 2026 · Amazon DSP End-of-Month Performance Report</div>
+      <div class="dsp-pill">📅 DSP Launched May 15 · Day 47 of Campaign (Month 2, Full Month)</div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-title">Key Performance Indicators</div>
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Ad Spend</div><div class="kpi-value accent">${fmtC0(k.cost)}</div><div class="kpi-sub">June 1–30 · 30 days</div></div>
+      <div class="kpi-card"><div class="kpi-label">Ad Revenue</div><div class="kpi-value green">${fmtC0(k.sales)}</div><div class="kpi-sub">Total product sales</div></div>
+      <div class="kpi-card"><div class="kpi-label">Total ROAS</div><div class="kpi-value accent">${fmtX(k.roas)}</div><div class="kpi-sub">Revenue per $1 spent</div></div>
+      <div class="kpi-card"><div class="kpi-label">Impressions</div><div class="kpi-value">${(k.impressions/1000).toFixed(0)}K</div><div class="kpi-sub">Total served</div></div>
+      <div class="kpi-card"><div class="kpi-label">Viewable Imp.</div><div class="kpi-value">${(k.viewable/1000).toFixed(0)}K</div><div class="kpi-sub">${fmtPct(k.viewability)} viewability</div></div>
+      <div class="kpi-card"><div class="kpi-label">eCPM</div><div class="kpi-value">${fmtC(k.ecpm)}</div><div class="kpi-sub">Per 1K viewable imp.</div></div>
+      <div class="kpi-card"><div class="kpi-label">Total DPVR%</div><div class="kpi-value amber">${fmtPct(k.dpvr,2)}</div><div class="kpi-sub">Detail page view rate</div></div>
+      <div class="kpi-card"><div class="kpi-label">Total Purchases</div><div class="kpi-value green">${fmt(k.purchases)}</div><div class="kpi-sub">Attributed conversions</div></div>
+      <div class="kpi-card"><div class="kpi-label">Purchase Views</div><div class="kpi-value">${fmt(k.purch_views)}</div><div class="kpi-sub">View-through</div></div>
+      <div class="kpi-card"><div class="kpi-label">Purchase Clicks</div><div class="kpi-value">${fmt(k.purch_clicks)}</div><div class="kpi-sub">Click-through</div></div>
+      <div class="kpi-card"><div class="kpi-label">NTB Purchases</div><div class="kpi-value green">${fmt(k.ntb)}</div><div class="kpi-sub">New-to-brand customers</div></div>
+      <div class="kpi-card"><div class="kpi-label">% NTB</div><div class="kpi-value green">${fmtPct(k.pct_ntb)}</div><div class="kpi-sub">Of total purchases</div></div>
+      <div class="kpi-card"><div class="kpi-label">Total ATC</div><div class="kpi-value">${fmt(k.atc)}</div><div class="kpi-sub">Add-to-cart events</div></div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-title">Daily Performance Trends</div>
+    <div class="chart-grid">
+      <div class="chart-card full"><div class="chart-title">Daily Ad Spend · Ad Revenue · ROAS</div><div class="chart-container tall"><canvas id="c1"></canvas></div></div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-title">Purchase Activity</div>
+    <div class="chart-grid">
+      <div class="chart-card"><div class="chart-title">Daily Purchases &amp; NTB</div><div class="chart-container tall"><canvas id="c2"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">NTB vs. Existing Customer Split</div><div class="chart-container tall"><canvas id="c3"></canvas></div></div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-title">Performance by Campaign Order</div>
+    <div class="data-table-wrap"><table class="data-table">
+      <thead><tr><th>Order</th><th class="num">Cost</th><th class="num">Sales</th><th class="num">ROAS</th><th class="num">Purchases</th><th class="num">Purch. Views</th><th class="num">Purch. Clicks</th><th class="num">NTB</th><th class="num">% NTB</th><th class="num">ATC</th></tr></thead>
+      <tbody id="orderTbody"></tbody>
+    </table></div>
+  </div>
+  `;
+
+  DATA.order_table.forEach(o=>{
+    $('orderTbody').insertAdjacentHTML('beforeend', `<tr><td title="${esc(o.order)}">${shortOrder(o.order)}</td><td class="num">${fmtC0(o.cost)}</td><td class="num good">${fmtC0(o.sales)}</td><td class="num accent-c">${fmtX(o.roas)}</td><td class="num">${fmt(o.purchases)}</td><td class="num">${fmt(o.purch_views)}</td><td class="num">${fmt(o.purch_clicks)}</td><td class="num good">${fmt(o.ntb)}</td><td class="num good">${fmtPct(o.pct_ntb)}</td><td class="num">${fmt(o.atc)}</td></tr>`);
+  });
+
+  const dates = DATA.daily.map(d=>shortDate(d.date));
+  new Chart($('c1'), {type:'bar', data:{labels:dates, datasets:[
+    {label:'Ad Spend ($)', data:DATA.daily.map(d=>d.cost), backgroundColor:'#3b7ff533', borderColor:A, borderWidth:1, yAxisID:'y'},
+    {label:'Ad Revenue ($)', data:DATA.daily.map(d=>d.sales), backgroundColor:'#22c55e33', borderColor:G, borderWidth:1, yAxisID:'y'},
+    {label:'ROAS (×)', data:DATA.daily.map(d=>d.roas), type:'line', borderColor:AM, backgroundColor:'transparent', borderWidth:2, pointRadius:2, pointBackgroundColor:AM, yAxisID:'y2'},
+  ]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'top', labels:{boxWidth:10,padding:14}}}, scales:{y:{grid:{color:'#252f4566'}, ticks:{callback:v=>'$'+v}}, y2:{position:'right', grid:{display:false}, ticks:{callback:v=>v+'×'}}}}});
+
+  new Chart($('c2'), {type:'bar', data:{labels:dates, datasets:[
+    {label:'Total Purchases', data:DATA.daily.map(d=>d.purchases), backgroundColor:'#3b7ff544', borderColor:A, borderWidth:1},
+    {label:'NTB Purchases', data:DATA.daily.map(d=>d.ntb), backgroundColor:'#22c55e44', borderColor:G, borderWidth:1},
+  ]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'top', labels:{boxWidth:10,padding:12}}}, scales:{y:{grid:{color:'#252f4566'}}}}});
+
+  new Chart($('c3'), {type:'doughnut', data:{labels:[`NTB (${fmt(k.ntb)})`,`Existing (${fmt(k.existing)})`], datasets:[{data:[k.ntb,k.existing], backgroundColor:['#22c55eaa','#3b7ff555'], borderColor:[G,A], borderWidth:2}]}, options:{responsive:true, maintainAspectRatio:false, cutout:'68%', plugins:{legend:{position:'bottom', labels:{padding:14,boxWidth:12}}}}});
+  } catch(e){ console.error("Section render error:", e); }
+})();
+
+// ============================================================
+// TAB 2: ASIN PERFORMANCE
+// ============================================================
+(function(){
+  try{
+  const tt = DATA.tot_type;
+  const totalSales = tt['Promoted'].sales + tt['Brand halo'].sales;
+  const totalPurch = tt['Promoted'].purchases + tt['Brand halo'].purchases;
+  const overallNtb = (tt['Promoted'].ntb + tt['Brand halo'].ntb) / totalPurch * 100;
+  const topPromoted = DATA.promoted_top[0];
+  const topHalo = DATA.halo_top[0];
+  const page = $('page-asin');
+
+  function asinRows(list, colorHex){
+    return list.map(a=>`<tr><td style="font-family:monospace;font-size:11px;color:${colorHex}">${a.asin}</td><td class="prod-cell">${esc(a.product)}</td><td class="num good">${fmtC0(a.sales)}</td><td class="num">${fmt(a.purchases)}</td><td class="num">${fmt(a.purch_views)}</td><td class="num">${fmt(a.purch_clicks)}</td><td class="num">${fmt(a.atc)}</td><td class="num good">${fmt(a.ntb)}</td><td class="num good">${fmtPct(a.pct_ntb)}</td></tr>`).join('');
+  }
+
+  page.innerHTML = `
+  <div class="insight-grid">
+    <div class="insight-card"><div class="il">Top Promoted ASIN</div><div class="iv">${topPromoted.asin}</div><div class="id">${esc(topPromoted.product.split(' - ')[0] || topPromoted.product.slice(0,40))} — ${fmtC0(topPromoted.sales)} sales · ${fmt(topPromoted.purchases)} purchases · ${fmtPct(topPromoted.pct_ntb)} NTB</div></div>
+    <div class="insight-card g"><div class="il">Top Halo ASIN</div><div class="iv">${topHalo.asin}</div><div class="id">${esc(topHalo.product.split(' - ')[0] || topHalo.product.slice(0,40))} — ${fmtC0(topHalo.sales)} halo sales · ${fmtPct(topHalo.pct_ntb)} NTB</div></div>
+    <div class="insight-card a"><div class="il">Overall NTB Rate</div><div class="iv">${fmtPct(overallNtb)}</div><div class="id">New customer acquisition across all DSP-attributed ASIN purchases</div></div>
+  </div>
+  <div class="section">
+    <div class="section-title">Revenue Trend by Conversion Type</div>
+    <div class="chart-grid">
+      <div class="chart-card full"><div class="chart-title">Daily Revenue — Promoted vs. Brand Halo</div><div class="chart-container tall"><canvas id="c4"></canvas></div></div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-title">Conversion Type Breakdown</div>
+    <div class="chart-grid">
+      <div class="chart-card"><div class="chart-title">Sales Split: Promoted vs. Brand Halo</div><div class="chart-container short"><canvas id="c5"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Purchases Split: Promoted vs. Brand Halo</div><div class="chart-container short"><canvas id="c6"></canvas></div></div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-title">Promoted ASINs — Performance Metrics</div>
+    <div class="data-table-wrap"><table class="data-table">
+      <thead><tr><th>ASIN</th><th>Product</th><th class="num">Sales</th><th class="num">Purchases</th><th class="num">Purch. Views</th><th class="num">Purch. Clicks</th><th class="num">ATC</th><th class="num">NTB</th><th class="num">% NTB</th></tr></thead>
+      <tbody>${asinRows(DATA.promoted_top, C)}</tbody>
+    </table></div>
+  </div>
+  <div class="section">
+    <div class="section-title">Brand Halo ASINs — Performance Metrics</div>
+    <div class="data-table-wrap"><table class="data-table">
+      <thead><tr><th>ASIN</th><th>Product</th><th class="num">Sales</th><th class="num">Purchases</th><th class="num">Purch. Views</th><th class="num">Purch. Clicks</th><th class="num">ATC</th><th class="num">NTB</th><th class="num">% NTB</th></tr></thead>
+      <tbody>${asinRows(DATA.halo_top, P)}</tbody>
+    </table></div>
+  </div>
+  <div class="section">
+    <div class="section-title">Top 10 ASINs by Total Sales</div>
+    <div class="data-table-wrap"><table class="data-table">
+      <thead><tr><th>Rank</th><th>ASIN</th><th>Type</th><th>Product</th><th class="num">Sales</th><th class="num">Purchases</th><th class="num">NTB</th><th class="num">% NTB</th></tr></thead>
+      <tbody id="top10Tbody"></tbody>
+    </table></div>
+  </div>
+  `;
+
+  DATA.top10_overall.forEach((a,i)=>{
+    const isP = a.type==='Promoted';
+    $('top10Tbody').insertAdjacentHTML('beforeend', `<tr><td style="font-weight:700;color:${MU}">#${i+1}</td><td style="font-family:monospace;font-size:11px;color:${isP?C:P}">${a.asin}</td><td><span class="tag ${isP?'tag-promoted':'tag-halo'}">${a.type}</span></td><td class="prod-cell" style="font-size:11px">${esc(a.product)}</td><td class="num good">${fmtC0(a.sales)}</td><td class="num">${fmt(a.purchases)}</td><td class="num good">${fmt(a.ntb)}</td><td class="num good">${fmtPct(a.pct_ntb)}</td></tr>`);
+  });
+
+  const dates = DATA.asin_daily.dates.map(shortDate);
+  new Chart($('c4'), {type:'line', data:{labels:dates, datasets:[
+    {label:'Promoted', data:DATA.asin_daily.promoted_sales, borderColor:AM, backgroundColor:'#f59e0b22', fill:true, borderWidth:2, tension:.3, pointRadius:1.5},
+    {label:'Brand Halo', data:DATA.asin_daily.halo_sales, borderColor:P, backgroundColor:'#a78bfa22', fill:true, borderWidth:2, tension:.3, pointRadius:1.5},
+  ]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'top', labels:{boxWidth:10,padding:14}}}, scales:{y:{grid:{color:'#252f4566'}, ticks:{callback:v=>'$'+v}}}}});
+
+  new Chart($('c5'), {type:'doughnut', data:{labels:[`Promoted (${fmtC0(tt['Promoted'].sales)})`,`Brand Halo (${fmtC0(tt['Brand halo'].sales)})`], datasets:[{data:[tt['Promoted'].sales, tt['Brand halo'].sales], backgroundColor:['#f59e0baa','#a78bfa88'], borderColor:[AM,P], borderWidth:2}]}, options:{responsive:true, maintainAspectRatio:false, cutout:'65%', plugins:{legend:{position:'bottom', labels:{padding:12,boxWidth:12}}}}});
+  new Chart($('c6'), {type:'doughnut', data:{labels:[`Promoted (${fmt(tt['Promoted'].purchases)})`,`Brand Halo (${fmt(tt['Brand halo'].purchases)})`], datasets:[{data:[tt['Promoted'].purchases, tt['Brand halo'].purchases], backgroundColor:['#f59e0baa','#a78bfa88'], borderColor:[AM,P], borderWidth:2}]}, options:{responsive:true, maintainAspectRatio:false, cutout:'65%', plugins:{legend:{position:'bottom', labels:{padding:12,boxWidth:12}}}}});
+  } catch(e){ console.error("Section render error:", e); }
+})();
+
+// ============================================================
+// TAB 3: ATTRIBUTION
+// ============================================================
+(function(){
+  try{
+  const L = DATA.lift;
+  const seq = DATA.seq_summary;
+  const page = $('page-attribution');
+  const roasDSPtoSA = L['Total ROAS']['DSP_then_SA'];
+  const ntbDSPOnly = L['NTB Purchase Rate %']['DSP Only']*100;
+  const salesSAtoDSP = L['Total Product Sales']['SA_then_DSP'];
+
+  page.innerHTML = `
+  <div class="insight-grid">
+    <div class="insight-card"><div class="il">DSP → SA ROAS</div><div class="iv accent-c">${fmtX(roasDSPtoSA)}</div><div class="id">DSP-first journeys drive the highest blended ROAS across all sequences this month</div></div>
+    <div class="insight-card g"><div class="il">DSP-Only NTB Rate</div><div class="iv green">${fmtPct(ntbDSPOnly)}</div><div class="id">Cold-audience DSP impressions deliver the highest new-to-brand rate of any sequence</div></div>
+    <div class="insight-card a"><div class="il">SA → DSP Sales</div><div class="iv amber">${fmtC0(salesSAtoDSP)}</div><div class="id">Largest revenue pool in cross-channel journeys — DSP supercharges SA retargeting</div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">DSP Incremental Lift Analysis — Exposure Sequence DSP Lift (AMC)</div>
+    <div class="callout" style="border-left:3px solid var(--cyan);margin-bottom:14px">
+      <strong style="color:var(--text)">📋 Source:</strong> All figures sourced directly from the <em>Exposure Sequence DSP Lift</em> AMC report. The table mirrors the 5-column structure of that sheet: <strong style="color:var(--text)">SA Only</strong> (full Sponsored Ads baseline) · <strong style="color:var(--cyan)">With DSP</strong> (audiences that saw DSP <em>in addition to</em> SA) · <strong style="color:var(--amber)">DSP Lift %</strong> (incremental improvement vs. SA alone) · <strong style="color:var(--green)">DSP Only</strong> (pure DSP, no SA touchpoint) · <strong style="color:var(--purple)">DSP→SA</strong> · <strong style="color:var(--accent)">SA→DSP</strong>.
+      <br><br><strong style="color:var(--amber)">⚠️ Note:</strong> The <strong style="color:var(--cyan)">"With DSP"</strong> and <strong style="color:var(--amber)">"DSP Lift %"</strong> columns measure DSP's incremental impact <em>when paired with Sponsored Ads</em> — not DSP in isolation. For pure DSP-only performance, see the <strong style="color:var(--green)">DSP Only</strong> column: ${fmtPct(ntbDSPOnly)} NTB rate this month.
+    </div>
+    <div class="data-table-wrap">
+      <table class="data-table" id="liftTable">
+        <thead><tr>
+          <th>Metric</th>
+          <th class="num" style="color:var(--muted)">SA Only</th>
+          <th class="num" style="color:var(--cyan)">With DSP</th>
+          <th class="num" style="color:var(--amber)">DSP Lift %</th>
+          <th class="num" style="color:var(--green)">DSP Only</th>
+          <th class="num" style="color:var(--purple)">DSP → SA</th>
+          <th class="num" style="color:var(--accent)">SA → DSP</th>
+        </tr></thead>
+        <tbody id="liftTbody"></tbody>
+      </table>
+    </div>
+    <div class="callout" style="border-left:3px solid var(--amber);margin-top:12px">
+      <strong style="color:var(--text)">⚠️ Why "With DSP" looks lower than SA Only:</strong> DSP represents a much smaller share of total spend than the mature, full-month Sponsored Ads program, so raw volume is smaller by design. The meaningful signal is the <strong style="color:var(--cyan)">NTB rate and ROAS within DSP-touched sequences</strong>: DSP-only paths reach ${fmtPct(ntbDSPOnly)} NTB, and DSP → SA paths produce ${fmtX(roasDSPtoSA)} ROAS — outcomes SA alone does not replicate.
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">ROAS &amp; NTB Rate by Exposure Sequence</div>
+    <div class="callout" style="border-left:3px solid var(--muted);margin-bottom:14px">
+      <strong style="color:var(--text)">ℹ️ Why SA Only shows no ROAS bar:</strong> In the AMC Exposure Sequence report, <em>SA Only</em> cost and sales are reported at the full campaign level rather than allocated per impression sequence, so its ROAS (${fmtX(seq['SA_only'].roas)}) is not directly comparable to DSP-involved sequences and is excluded from the chart below to avoid an apples-to-oranges comparison.
+    </div>
+    <div class="chart-grid">
+      <div class="chart-card"><div class="chart-title">ROAS by Exposure Sequence (DSP-involved paths only)</div><div class="chart-container tall"><canvas id="c7"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">NTB Purchase Rate % by Sequence</div><div class="chart-container tall"><canvas id="c8"></canvas></div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Sales &amp; Purchase Volume by Sequence</div>
+    <div class="chart-grid">
+      <div class="chart-card"><div class="chart-title">Total Product Sales by Sequence</div><div class="chart-container tall"><canvas id="cAttrSales"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Total Purchases by Sequence</div><div class="chart-container tall"><canvas id="cAttrPurch"></canvas></div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">NTB Deep Dive — Purchases &amp; Sales by Sequence</div>
+    <div class="chart-grid">
+      <div class="chart-card"><div class="chart-title">NTB Purchases vs. Total Purchases</div><div class="chart-container tall"><canvas id="cNTBPurch"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">NTB Sales vs. Total Sales</div><div class="chart-container tall"><canvas id="cNTBSales"></canvas></div></div>
+    </div>
+  </div>
+  `;
+
+  const liftMetrics = [
+    {key:'Total Cost', label:'Total Cost ($)', fmt:'$'},
+    {key:'Total Product Sales', label:'Total Product Sales ($)', fmt:'$'},
+    {key:'Total ROAS', label:'Total ROAS (×)', fmt:'×'},
+    {key:'Total Purchase', label:'Total Purchase', fmt:''},
+    {key:'NTB Purchases', label:'NTB Purchases', fmt:''},
+    {key:'NTB Purchase Rate %', label:'NTB Purchase Rate %', fmt:'%pre'},
+    {key:'NTB Sales', label:'NTB Sales ($)', fmt:'$'},
+  ];
+  function fmtCell(v, f, cls=''){
+    if(v===null||v===undefined) return `<td class="num ${cls}" style="color:var(--muted)">—</td>`;
+    let d;
+    if(f==='$') d = fmtCK(v);
+    else if(f==='×') d = v.toFixed(2)+'×';
+    else if(f==='%pre') d = (v*100).toFixed(1)+'%';
+    else d = v.toLocaleString('en-US');
+    return `<td class="num ${cls}">${d}</td>`;
+  }
+  const liftTbody = $('liftTbody');
+  liftMetrics.forEach(m=>{
+    const r = L[m.key];
+    const liftVal = r['DSP Lift']*100;
+    const arrow = liftVal>0 ? '▲' : '▼';
+    const isHighlight = m.key==='Total ROAS' || m.key==='NTB Purchase Rate %' || m.key==='NTB Sales';
+    const rowStyle = isHighlight ? 'background:var(--surface2)' : '';
+    liftTbody.insertAdjacentHTML('beforeend', `<tr style="${rowStyle}">
+      <td style="font-weight:${isHighlight?700:500}">${m.label}</td>
+      ${fmtCell(r['SA Only'], m.fmt)}
+      ${fmtCell(r['With DSP'], m.fmt, 'accent-c')}
+      <td class="num"><span style="color:${liftVal<0?'var(--red)':'var(--green)'};font-weight:700">${arrow} ${Math.abs(liftVal).toFixed(1)}%</span></td>
+      ${fmtCell(r['DSP Only'], m.fmt, 'good')}
+      ${fmtCell(r['DSP_then_SA'], m.fmt)}
+      ${fmtCell(r['SA_then_DSP'], m.fmt)}
+    </tr>`);
+  });
+
+  const dspSeqOrder = ['DSP_only','DSP_then_SA','SA_then_DSP'];
+  const seqOrderAll = ['DSP_only','DSP_then_SA','SA_then_DSP','SA_only'];
+  const seqLabelMap = {'DSP_only':'DSP Only','DSP_then_SA':'DSP → SA','SA_then_DSP':'SA → DSP','SA_only':'SA Only'};
+
+  new Chart($('c7'), {type:'bar', data:{labels:dspSeqOrder.map(s=>seqLabelMap[s]), datasets:[{label:'ROAS', data:dspSeqOrder.map(s=>seq[s].roas), backgroundColor:['#22c55e88','#f59e0b88','#3b7ff588'], borderColor:[G,AM,A], borderWidth:2}]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>`ROAS: ${c.raw.toFixed(2)}×`}}}, scales:{y:{grid:{color:'#252f4566'}, ticks:{callback:v=>v+'×'}, beginAtZero:true}}}});
+
+  new Chart($('c8'), {type:'bar', data:{labels:seqOrderAll.map(s=>seqLabelMap[s]), datasets:[{label:'NTB Rate %', data:seqOrderAll.map(s=>seq[s].ntb_rate), backgroundColor:['#22c55e88','#f59e0b88','#3b7ff588','#7a8aaa66'], borderColor:[G,AM,A,MU], borderWidth:2}]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>`NTB Rate: ${c.raw.toFixed(1)}%`}}}, scales:{y:{grid:{color:'#252f4566'}, ticks:{callback:v=>v+'%'}, beginAtZero:true}}}});
+
+  new Chart($('cAttrSales'), {type:'bar', data:{labels:seqOrderAll.map(s=>seqLabelMap[s]), datasets:[{label:'Total Sales', data:seqOrderAll.map(s=>seq[s].total_all_sales), backgroundColor:'#3b7ff566', borderColor:A, borderWidth:2}]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{type:'logarithmic', grid:{color:'#252f4566'}, ticks:{callback:v=>'$'+fmt(v)}}}}});
+  new Chart($('cAttrPurch'), {type:'bar', data:{labels:seqOrderAll.map(s=>seqLabelMap[s]), datasets:[{label:'Total Purchases', data:seqOrderAll.map(s=>seq[s].total_all_purchases), backgroundColor:'#f59e0b66', borderColor:AM, borderWidth:2}]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{type:'logarithmic', grid:{color:'#252f4566'}}}}});
+
+  new Chart($('cNTBPurch'), {type:'bar', data:{labels:seqOrderAll.map(s=>seqLabelMap[s]), datasets:[
+    {label:'Total Purchases', data:seqOrderAll.map(s=>seq[s].total_all_purchases), backgroundColor:'#7a8aaa44', borderColor:MU, borderWidth:1},
+    {label:'NTB Purchases', data:seqOrderAll.map(s=>seq[s].ntb_purchases), backgroundColor:'#22c55e66', borderColor:G, borderWidth:1},
+  ]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'bottom', labels:{boxWidth:10}}}, scales:{y:{type:'logarithmic', grid:{color:'#252f4566'}}}}});
+  new Chart($('cNTBSales'), {type:'bar', data:{labels:seqOrderAll.map(s=>seqLabelMap[s]), datasets:[
+    {label:'Total Sales', data:seqOrderAll.map(s=>seq[s].total_all_sales), backgroundColor:'#f59e0b33', borderColor:'#f59e0b99', borderWidth:1},
+    {label:'NTB Sales', data:seqOrderAll.map(s=>seq[s].ntb_sales), backgroundColor:'#f59e0b88', borderColor:AM, borderWidth:1},
+  ]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'bottom', labels:{boxWidth:10}}}, scales:{y:{type:'logarithmic', grid:{color:'#252f4566'}}}}});
+  } catch(e){ console.error("Section render error:", e); }
+})();
+
+// ============================================================
+// TAB 4: AUDIENCE & EXPOSURE
+// ============================================================
+(function(){
+  try{
+  const fsi = DATA.fsi;
+  const ae = fsi['ad-exposed'], nae = fsi['non-ad-exposed'];
+  const multiplier = ae.sales / nae.sales;
+  const ads = DATA.ads;
+  const totalAdsSales = ads.reduce((s,a)=>s+a.sales,0);
+  const multiExposureShare = ads[2].sales/totalAdsSales*100;
+  const tr = DATA.time_rows;
+  const dayOrder = ['1 day','2 days','3 days','4 days','5 days','6 days','7+ days'];
+  const page = $('page-funnel');
+
+  page.innerHTML = `
+  <div class="section">
+    <div class="section-title">Ad-Exposed vs. Non-Ad-Exposed Conversion Analysis</div>
+    <div class="chart-grid">
+      <div class="chart-card"><div class="chart-title">Total Product Sales by Exposure Type ($USD)</div><div class="chart-container short"><canvas id="c9"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">User Reach by Exposure Type</div><div class="chart-container short"><canvas id="c10"></canvas></div></div>
+    </div>
+    <div class="data-table-wrap" style="margin-top:20px"><table class="data-table">
+      <thead><tr><th>Exposure Type</th><th class="num">Detail Page Views</th><th class="num">Add to Cart</th><th class="num">Purchases</th><th class="num">Total Sales ($)</th><th class="num">User Count</th><th class="num">Conv. Events</th></tr></thead>
+      <tbody>
+        <tr><td><span style="color:var(--accent);font-weight:700">Ad-Exposed</span></td><td class="num accent-c">${fmt(ae.dpv)}</td><td class="num">${fmt(ae.atc)}</td><td class="num good">${fmt(ae.purchase)}</td><td class="num good">${fmtC0(ae.sales)}</td><td class="num">${fmt(ae.user_cnt)}</td><td class="num">${fmt(ae.conversion)}</td></tr>
+        <tr><td><span style="color:var(--muted);font-weight:600">Non-Ad-Exposed</span></td><td class="num">${fmt(nae.dpv)}</td><td class="num">${fmt(nae.atc)}</td><td class="num">${fmt(nae.purchase)}</td><td class="num">${fmtC0(nae.sales)}</td><td class="num">${fmt(nae.user_cnt)}</td><td class="num">${fmt(nae.conversion)}</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout" style="border-left:3px solid var(--amber);margin-top:14px"><strong style="color:var(--text)">📐 Scope Note:</strong> This AMC audience report covers <strong style="color:var(--amber)">the full Americanflat catalog</strong> (all ASINs, all ad types) across <strong style="color:var(--amber)">the entire month of June 2026</strong> — not just DSP line items. "Ad-Exposed" includes any user who saw any Amazon ad (DSP, Sponsored Products, Sponsored Display, etc.) at any point in the month.</div>
+    <div class="callout" style="border-left:3px solid ${multiplier<1?'var(--red)':'var(--green)'}"><strong style="color:var(--text)">📊 Key Finding:</strong> Non-ad-exposed shoppers generated <strong style="color:var(--text)">${fmtC0(nae.sales)}</strong> versus <strong style="color:var(--text)">${fmtC0(ae.sales)}</strong> for ad-exposed shoppers this month — ${multiplier<1 ? `non-ad-exposed sales were <strong style="color:var(--red)">${(1/multiplier).toFixed(1)}× higher</strong>, a reversal from the cold-audience skew typical of a launch month` : `a <strong style="color:var(--green)">${multiplier.toFixed(1)}× revenue multiplier</strong> for ad-exposed shoppers`}. This reflects the much larger reach of non-ad-exposed organic/returning shoppers across the full catalog in a mature month, not a decline in DSP effectiveness within its own targeted audience.</div>
+  </div>
+  <div class="section">
+    <div class="section-title">Exposure Frequency Analysis</div>
+    <div class="chart-grid">
+      <div class="chart-card"><div class="chart-title">Total Product Sales ($USD) by Ad Exposure Frequency</div><div class="chart-container short"><canvas id="c11"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Detail Page Views by Exposure Frequency</div><div class="chart-container short"><canvas id="c12"></canvas></div></div>
+    </div>
+    <div class="callout" style="border-left:3px solid var(--cyan)"><strong style="color:var(--text)">🔁 Frequency Effect:</strong> Multi-exposed users (3+ ads) account for <strong style="color:var(--cyan)">${fmtPct(multiExposureShare)}</strong> of total product sales among the exposure-tagged cohort — repeated ad exposure is associated with meaningfully higher purchase intent.</div>
+  </div>
+  <div class="section">
+    <div class="section-title">Purchase Lead Time by Shopper Type</div>
+    <div class="callout" style="border-left:3px solid var(--muted);margin-bottom:14px"><strong style="color:var(--text)">ℹ️ Chart note:</strong> This chart compares purchase timing across <strong style="color:var(--text)">two shopper groups</strong>: (1) <strong style="color:var(--accent)">Ad-Exposed shoppers</strong> — lead time counted from their <em>first ad impression</em> to purchase. (2) <strong style="color:var(--amber)">Non-Ad-Exposed shoppers</strong> — customers who purchased with no ad touchpoint; included as a baseline for comparison.</div>
+    <div class="chart-card full"><div class="chart-title">Days to Purchase: Ad-Exposed (from first impression) vs. Non-Ad-Exposed (baseline)</div><div class="chart-container tall"><canvas id="c13"></canvas></div></div>
+  </div>
+  `;
+
+  new Chart($('c9'), {type:'bar', data:{labels:['Ad-Exposed','Non-Ad-Exposed'], datasets:[{data:[ae.sales, nae.sales], backgroundColor:['#3b7ff588','#7a8aaa66'], borderColor:[A,MU], borderWidth:2}]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{grid:{color:'#252f4566'}, ticks:{callback:v=>'$'+fmt(v)}}}}});
+  new Chart($('c10'), {type:'bar', data:{labels:['Ad-Exposed','Non-Ad-Exposed'], datasets:[{data:[ae.user_cnt, nae.user_cnt], backgroundColor:['#f59e0b88','#7a8aaa66'], borderColor:[AM,MU], borderWidth:2}]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{grid:{color:'#252f4566'}}}}});
+
+  new Chart($('c11'), {type:'bar', data:{labels:['Single (1)','Double (2)','Multi (3+)'], datasets:[{data:ads.map(a=>a.sales), backgroundColor:['#7a8aaa66','#f59e0b66','#22d3ee88'], borderColor:[MU,AM,C], borderWidth:2}]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{grid:{color:'#252f4566'}, ticks:{callback:v=>'$'+fmt(v)}}}}});
+  new Chart($('c12'), {type:'bar', data:{labels:['Single (1)','Double (2)','Multi (3+)'], datasets:[{data:ads.map(a=>a.dpv), backgroundColor:['#7a8aaa66','#f59e0b66','#a78bfa88'], borderColor:[MU,AM,P], borderWidth:2}]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{grid:{color:'#252f4566'}}}}});
+
+  new Chart($('c13'), {type:'bar', data:{labels:dayOrder, datasets:[
+    {label:'Ad-Exposed', data:dayOrder.map(d=>tr['ad-exposed'][d]||0), backgroundColor:'#3b7ff588', borderColor:A, borderWidth:1},
+    {label:'Non-Ad-Exposed', data:dayOrder.map(d=>tr['non-ad-exposed'][d]||0), backgroundColor:'#7a8aaa55', borderColor:MU, borderWidth:1},
+  ]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'bottom', labels:{boxWidth:10}}}, scales:{y:{type:'logarithmic', grid:{color:'#252f4566'}}}}});
+  } catch(e){ console.error("Section render error:", e); }
+})();
+
+// ============================================================
+// TAB 5: PATH TO CONVERSION
+// ============================================================
+(function(){
+  try{
+  const pg = DATA.path_groups;
+  const page = $('page-paths');
+  const spCR = pg.SP.conv_rate, dspCR = pg.DSP.conv_rate, sdCR = pg.SD.conv_rate;
+  const crChange = (dspCR - spCR)/spCR*100;
+
+  page.innerHTML = `
+  <div class="insight-grid">
+    <div class="insight-card ${crChange<0?'r':'g'}"><div class="il">DSP Conversion Rate vs. SP-Only</div><div class="iv" style="${crChange<0?'color:var(--red)':'color:var(--green)'}">${crChange>0?'+':''}${crChange.toFixed(0)}%</div><div class="id">SP-only paths convert at ${fmtPct(spCR,2)} vs. ${fmtPct(dspCR,2)} for DSP-touched paths this month</div></div>
+    <div class="insight-card a"><div class="il">DSP-First Path CR Range</div><div class="iv amber">1.77%–8.43%</div><div class="id">When DSP fires first and an SP touchpoint follows, path CR ranges 1.77%–8.43% — well above the 0.24% cold SP-only baseline</div></div>
+    <div class="insight-card"><div class="il">Rev per Converter (DSP-Touched)</div><div class="iv accent-c">${fmtC(pg.DSP.rev_per_conv)}</div><div class="id">vs. ${fmtC(pg.SP.rev_per_conv)} for SP-only and ${fmtC(pg.SD.rev_per_conv)} for SD-touched paths</div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">SP-Only vs. DSP-Touched vs. SD-Touched — Aggregate Performance</div>
+    <div class="chart-grid">
+      <div class="chart-card"><div class="chart-title">Conversion Rate by Path Group</div><div class="chart-container short"><canvas id="cPtcCR"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Revenue per Converter by Path Group</div><div class="chart-container short"><canvas id="cPtcRPC"></canvas></div></div>
+    </div>
+    <div class="data-table-wrap" style="margin-top:16px"><table class="data-table">
+      <thead><tr><th>Path Group</th><th class="num">Unique Paths</th><th class="num">Total Users</th><th class="num">Converting Users</th><th class="num">Avg Conv. Rate</th><th class="num">Total Revenue</th><th class="num">Avg Rev/Converter</th></tr></thead>
+      <tbody>
+        <tr><td><span style="color:var(--muted);font-weight:600">SP-Only Paths</span></td><td class="num">${fmt(pg.SP.unique_paths)}</td><td class="num">${fmt(pg.SP.users)}</td><td class="num">${fmt(pg.SP.converting)}</td><td class="num">${fmtPct(pg.SP.conv_rate,2)}</td><td class="num good">${fmtC0(pg.SP.revenue)}</td><td class="num">${fmtC(pg.SP.rev_per_conv)}</td></tr>
+        <tr><td><span style="color:var(--cyan);font-weight:700">DSP-Touched Paths</span></td><td class="num">${fmt(pg.DSP.unique_paths)}</td><td class="num">${fmt(pg.DSP.users)}</td><td class="num">${fmt(pg.DSP.converting)}</td><td class="num">${fmtPct(pg.DSP.conv_rate,2)}</td><td class="num good">${fmtC0(pg.DSP.revenue)}</td><td class="num">${fmtC(pg.DSP.rev_per_conv)}</td></tr>
+        <tr><td><span style="color:var(--purple);font-weight:600">SD/Display-Touched Paths</span></td><td class="num">${fmt(pg.SD.unique_paths)}</td><td class="num">${fmt(pg.SD.users)}</td><td class="num">${fmt(pg.SD.converting)}</td><td class="num">${fmtPct(pg.SD.conv_rate,2)}</td><td class="num good">${fmtC0(pg.SD.revenue)}</td><td class="num">${fmtC(pg.SD.rev_per_conv)}</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout" style="border-left:3px solid ${crChange<0?'var(--red)':'var(--green)'};margin-top:12px">
+      <strong style="color:var(--text)">📈 June Finding:</strong> DSP-touched paths converted at <strong style="color:${crChange<0?'var(--red)':'var(--green)'}">${fmtPct(dspCR,2)}</strong> this month, ${crChange<0?`${Math.abs(crChange).toFixed(0)}% below`:`${crChange.toFixed(0)}% above`} the ${fmtPct(spCR,2)} SP-only baseline. This differs from the DSP-only, high-value cold-path pattern seen in the May launch month — high-frequency, low-intent repeat-DSP-only chains are pulling the blended DSP rate down, even as DSP-first-then-SP paths convert well above cold SP alone (see range above).
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Top 10 Paths to Conversion — by Revenue</div>
+    <div class="data-table-wrap"><table class="data-table">
+      <thead><tr><th>Rank</th><th>Path</th><th class="num">Total Users</th><th class="num">Converting</th><th class="num">Conv. Rate</th><th class="num">Revenue</th><th class="num">Rev/Converter</th></tr></thead>
+      <tbody id="ptcTbody"></tbody>
+    </table></div>
+  </div>
+  <div class="section">
+    <div class="section-title">All DSP-Inclusive Conversion Paths</div>
+    <div class="callout" style="border-left:3px solid var(--cyan);margin-bottom:14px"><strong style="color:var(--text)">🎯 DSP Path Registry:</strong> Every conversion path this month that includes a DSP touchpoint (${DATA.dsp_paths_count} unique paths total; top 25 shown by revenue). With a full month of DSP activity now on record, path volume and diversity have grown substantially versus the May launch window.</div>
+    <div class="data-table-wrap"><table class="data-table">
+      <thead><tr><th>Path</th><th class="num">Total Users</th><th class="num">Converting</th><th class="num">Conv. Rate</th><th class="num">Revenue</th><th class="num">Rev/Converter</th></tr></thead>
+      <tbody id="dspPathTbody"></tbody>
+    </table></div>
+  </div>
+  `;
+
+  DATA.top10_paths.forEach((p,i)=>{
+    const hasDSP = p.path.includes('DSP');
+    $('ptcTbody').insertAdjacentHTML('beforeend', `<tr><td style="font-weight:700;color:${MU}">#${i+1}</td><td style="font-family:monospace;font-size:11px;color:${hasDSP?C:MU}">${p.path}</td><td class="num">${fmt(p.users)}</td><td class="num">${fmt(p.converting)}</td><td class="num ${p.conv_rate*100>3?'good':''}">${fmtPct(p.conv_rate*100,2)}</td><td class="num good">${fmtC0(p.revenue)}</td><td class="num">${p.rev_per_conv?fmtC(p.rev_per_conv):'—'}</td></tr>`);
+  });
+  DATA.dsp_paths.forEach(p=>{
+    $('dspPathTbody').insertAdjacentHTML('beforeend', `<tr><td style="font-family:monospace;font-size:11px;color:${C};font-weight:600">${p.path}</td><td class="num">${fmt(p.users)}</td><td class="num">${fmt(p.converting)}</td><td class="num">${fmtPct(p.conv_rate*100,2)}</td><td class="num good">${fmtC0(p.revenue)}</td><td class="num">${p.rev_per_conv?fmtC(p.rev_per_conv):'—'}</td></tr>`);
+  });
+
+  new Chart($('cPtcCR'), {type:'bar', data:{labels:['SP Only','DSP-Touched','SD/Display-Touched'], datasets:[{label:'Conv. Rate %', data:[spCR,dspCR,sdCR], backgroundColor:['#7a8aaa44','#22d3ee66','#a78bfa66'], borderColor:[MU,C,P], borderWidth:2}]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>`Conv. Rate: ${c.raw.toFixed(2)}%`}}}, scales:{y:{grid:{color:'#252f4566'}, ticks:{callback:v=>v+'%'}, beginAtZero:true}}}});
+  new Chart($('cPtcRPC'), {type:'bar', data:{labels:['SP Only','DSP-Touched','SD/Display-Touched'], datasets:[{label:'Rev per Converter ($)', data:[pg.SP.rev_per_conv,pg.DSP.rev_per_conv,pg.SD.rev_per_conv], backgroundColor:['#7a8aaa44','#22d3ee66','#a78bfa66'], borderColor:[MU,C,P], borderWidth:2}]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>`$${c.raw.toFixed(2)}`}}}, scales:{y:{grid:{color:'#252f4566'}, ticks:{callback:v=>'$'+v}}}}});
+  } catch(e){ console.error("Section render error:", e); }
+})();
+
+// ============================================================
+// TAB 6: CART ABANDONMENT
+// ============================================================
+(function(){
+  try{
+  const ca = DATA.cart_abandonment;
+  if(!ca){ return; }
+  const ov = ca.overall;
+  const page = $('page-cart');
+
+  page.innerHTML = `
+  <div class="insight-grid">
+    <div class="insight-card a"><div class="il">Overall Cart Abandonment Rate</div><div class="iv amber">${ov.cart_abandonment_rate_pct.toFixed(1)}%</div><div class="id">Across ${fmt(ov.atc_unique_users)} unique add-to-cart users, full Americanflat catalog</div></div>
+    <div class="insight-card"><div class="il">Total ATC Users</div><div class="iv accent-c">${(ov.atc_unique_users/1e6).toFixed(2)}M</div><div class="id">${fmt(ov.atc_events)} total add-to-cart events</div></div>
+    <div class="insight-card g"><div class="il">Total Purchase Users</div><div class="iv green">${(ov.purchase_unique_users/1e6).toFixed(2)}M</div><div class="id">${fmt(ov.purchase_events)} total purchase events — ${(ov.purchase_unique_users/ov.atc_unique_users*100).toFixed(1)}% of ATC users converted</div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Scope &amp; Methodology</div>
+    <div class="callout" style="border-left:3px solid var(--amber)">
+      <strong style="color:var(--text)">📐 Scope Note:</strong> This Cart Abandonment report covers <strong style="color:var(--amber)">the full Americanflat catalog</strong> — ${fmt(ca.total_parents)} parent ASINs and ${fmt(ca.total_children)} child ASINs — across all Amazon traffic sources (organic, Sponsored Ads, DSP, and direct), not just the DSP-active period. Cart Abandonment Rate = <em>(ATC Unique Users − Purchase Unique Users) ÷ ATC Unique Users</em>. It measures shoppers who added a product to cart but did not complete a purchase.
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Abandonment Rate Distribution</div>
+    <div class="chart-grid">
+      <div class="chart-card"><div class="chart-title">Child ASINs by Abandonment Rate Band</div><div class="chart-container short"><canvas id="cCartDist1"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">ATC Users by Abandonment Rate Band</div><div class="chart-container short"><canvas id="cCartDist2"></canvas></div></div>
+    </div>
+    <div class="callout" style="border-left:3px solid var(--cyan)">
+      <strong style="color:var(--text)">📊 Reading the distribution:</strong> The majority of child ASINs (${ca.dist.labels[2]} band: ${fmt(ca.dist.counts[2])} ASINs) fall in the 50–75% abandonment range, in line with typical Amazon category benchmarks (~60–80%). A smaller long tail of ${fmt(ca.dist.counts[3])} ASINs sits above 75% abandonment — these are the clearest remarketing / DSP-retargeting opportunities.
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Top 20 Parent ASINs by Add-to-Cart Volume</div>
+    <div class="chart-grid">
+      <div class="chart-card full"><div class="chart-title">ATC Unique Users vs. Purchase Unique Users — Top 20 Parents</div><div class="chart-container xtall"><canvas id="cCartTop20"></canvas></div></div>
+    </div>
+    <div class="data-table-wrap" style="margin-top:16px"><table class="data-table">
+      <thead><tr><th>Parent ASIN</th><th class="num">ATC Unique Users</th><th class="num">ATC Events</th><th class="num">Purchase Unique Users</th><th class="num">Purchase Events</th><th class="num">Abandonment Rate</th></tr></thead>
+      <tbody id="top20ParentTbody"></tbody>
+    </table></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Highest Abandonment — Remarketing Candidates</div>
+    <div class="callout" style="border-left:3px solid var(--red);margin-bottom:14px"><strong style="color:var(--text)">🎯 How to use this list:</strong> Child ASINs with high ATC volume (500+ unique users) and the highest abandonment rates — the biggest pools of warm, ready-to-retarget shoppers who added to cart but did not buy. Strong candidates for DSP retargeting line items.</div>
+    <div class="data-table-wrap"><table class="data-table">
+      <thead><tr><th>Parent ASIN</th><th>Child ASIN</th><th class="num">ATC Unique Users</th><th class="num">ATC Events</th><th class="num">Purchase Unique Users</th><th class="num">Purchase Events</th><th class="num">Abandonment Rate</th></tr></thead>
+      <tbody id="highRiskTbody"></tbody>
+    </table></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Lowest Abandonment — Best-Converting ASINs</div>
+    <div class="callout" style="border-left:3px solid var(--green);margin-bottom:14px"><strong style="color:var(--text)">✅ Strong performers:</strong> Child ASINs with high ATC volume (500+ unique users) and the lowest abandonment rates — these listings convert cart adds into purchases most efficiently and may be good templates (pricing, images, reviews) for underperforming ASINs.</div>
+    <div class="data-table-wrap"><table class="data-table">
+      <thead><tr><th>Parent ASIN</th><th>Child ASIN</th><th class="num">ATC Unique Users</th><th class="num">ATC Events</th><th class="num">Purchase Unique Users</th><th class="num">Purchase Events</th><th class="num">Abandonment Rate</th></tr></thead>
+      <tbody id="bestTbody"></tbody>
+    </table></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">DSP-Promoted ASIN Cross-Reference</div>
+    <div class="callout" style="border-left:3px solid var(--purple);margin-bottom:14px"><strong style="color:var(--text)">🔗 Why this matters:</strong> These are the child ASINs directly targeted by June's DSP line items (see ASIN Performance tab), matched against their full-catalog cart abandonment rate. High-volume, high-abandonment DSP-promoted ASINs are prime candidates for a dedicated DSP retargeting campaign layered on top of existing prospecting.</div>
+    <div class="data-table-wrap"><table class="data-table">
+      <thead><tr><th>Parent ASIN</th><th>Child ASIN (DSP-Promoted)</th><th class="num">ATC Unique Users</th><th class="num">ATC Events</th><th class="num">Purchase Unique Users</th><th class="num">Purchase Events</th><th class="num">Abandonment Rate</th></tr></thead>
+      <tbody id="dspMatchTbody"></tbody>
+    </table></div>
+  </div>
+  `;
+
+  function rateClass(r){ return r>=75 ? 'style="color:var(--red);font-weight:700"' : r<=40 ? 'style="color:var(--green);font-weight:700"' : ''; }
+
+  ca.top20_parents.forEach(p=>{
+    $('top20ParentTbody').insertAdjacentHTML('beforeend', `<tr><td style="font-family:monospace;font-size:11px;color:${C}">${p.parent_asin}</td><td class="num">${fmt(p.atc_unique_users)}</td><td class="num">${fmt(p.atc_events)}</td><td class="num good">${fmt(p.purchase_unique_users)}</td><td class="num good">${fmt(p.purchase_events)}</td><td class="num" ${rateClass(p.cart_abandonment_rate_pct)}>${p.cart_abandonment_rate_pct.toFixed(1)}%</td></tr>`);
+  });
+
+  ca.highrisk.forEach(p=>{
+    $('highRiskTbody').insertAdjacentHTML('beforeend', `<tr><td style="font-family:monospace;font-size:11px;color:${MU}">${p.parent_asin}</td><td style="font-family:monospace;font-size:11px;color:${R}">${p.child_asin}</td><td class="num">${fmt(p.atc_unique_users)}</td><td class="num">${fmt(p.atc_events)}</td><td class="num">${fmt(p.purchase_unique_users)}</td><td class="num">${fmt(p.purchase_events)}</td><td class="num" style="color:var(--red);font-weight:700">${p.cart_abandonment_rate_pct.toFixed(1)}%</td></tr>`);
+  });
+
+  ca.best.forEach(p=>{
+    $('bestTbody').insertAdjacentHTML('beforeend', `<tr><td style="font-family:monospace;font-size:11px;color:${MU}">${p.parent_asin}</td><td style="font-family:monospace;font-size:11px;color:${G}">${p.child_asin}</td><td class="num">${fmt(p.atc_unique_users)}</td><td class="num">${fmt(p.atc_events)}</td><td class="num good">${fmt(p.purchase_unique_users)}</td><td class="num good">${fmt(p.purchase_events)}</td><td class="num" style="color:var(--green);font-weight:700">${p.cart_abandonment_rate_pct.toFixed(1)}%</td></tr>`);
+  });
+
+  ca.dsp_match.forEach(p=>{
+    $('dspMatchTbody').insertAdjacentHTML('beforeend', `<tr><td style="font-family:monospace;font-size:11px;color:${MU}">${p.parent_asin}</td><td style="font-family:monospace;font-size:11px;color:${P};font-weight:600">${p.child_asin}</td><td class="num">${fmt(p.atc_unique_users)}</td><td class="num">${fmt(p.atc_events)}</td><td class="num good">${fmt(p.purchase_unique_users)}</td><td class="num good">${fmt(p.purchase_events)}</td><td class="num" ${rateClass(p.cart_abandonment_rate_pct)}>${p.cart_abandonment_rate_pct.toFixed(1)}%</td></tr>`);
+  });
+
+  // Distribution charts
+  new Chart($('cCartDist1'), {type:'bar', data:{labels:ca.dist.labels, datasets:[{label:'Child ASINs', data:ca.dist.counts, backgroundColor:['#22c55e88','#3b7ff588','#f59e0b88','#ef444488'], borderColor:[G,A,AM,R], borderWidth:2}]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{grid:{color:'#252f4566'}}}}});
+  new Chart($('cCartDist2'), {type:'bar', data:{labels:ca.dist.labels, datasets:[{label:'ATC Users', data:ca.dist.atc_users, backgroundColor:['#22c55e66','#3b7ff566','#f59e0b66','#ef444466'], borderColor:[G,A,AM,R], borderWidth:2}]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{grid:{color:'#252f4566'}, ticks:{callback:v=>fmt(v)}}}}});
+
+  // Top 20 parent horizontal comparison chart
+  const top20 = ca.top20_parents;
+  new Chart($('cCartTop20'), {type:'bar', data:{
+    labels: top20.map(p=>p.parent_asin),
+    datasets:[
+      {label:'ATC Unique Users', data:top20.map(p=>p.atc_unique_users), backgroundColor:'#3b7ff566', borderColor:A, borderWidth:1},
+      {label:'Purchase Unique Users', data:top20.map(p=>p.purchase_unique_users), backgroundColor:'#22c55e88', borderColor:G, borderWidth:1},
+    ]
+  }, options:{indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'top', labels:{boxWidth:10}}}, scales:{x:{grid:{color:'#252f4566'}, ticks:{callback:v=>fmt(v)}}}}});
+  } catch(e){ console.error('Section render error:', e); }
+})();
+</script>
+</body>
+</html>
